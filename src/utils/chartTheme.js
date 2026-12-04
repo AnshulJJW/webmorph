@@ -5,6 +5,10 @@
  * set is NOT an automatic flip of the light one - each colour was chosen so it
  * still clears contrast and colour-blindness separation on the dark surface.
  *
+ * The data hue is navy, not the black used by buttons and chips. That split
+ * is the rule: black is for things you ACT on, navy is for things you READ.
+ * Black bars at this weight also read as heavy slabs on a light canvas.
+ *
  * Deliberately small. WebMorph never needs a 5-colour categorical palette
  * because its charts are either:
  *   - one hue, ranked (failures by reason, by region, by method), or
@@ -13,8 +17,8 @@
  */
 
 const LIGHT = {
-  data: '#000000', // the single data hue, used for most bars and areas
-  dataSoft: 'rgba(0, 0, 0, 0.10)',
+  data: '#1E3A5F', // the single data hue, used for most bars and areas
+  dataSoft: 'rgba(30, 58, 95, 0.12)',
   danger: '#dc3c3d', // failures, critical severity
   warning: '#fbb315',
   good: '#0aac23',
@@ -27,8 +31,8 @@ const LIGHT = {
 };
 
 const DARK = {
-  data: '#C9C4BA',
-  dataSoft: 'rgba(201, 196, 186, 0.14)',
+  data: '#7FA3D4',
+  dataSoft: 'rgba(127, 163, 212, 0.16)',
   danger: '#eb6263',
   warning: '#fbb315',
   good: '#0aac23',
