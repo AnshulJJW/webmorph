@@ -13,7 +13,6 @@ const PATHS = {
   download: 'M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16',
   arrowUp: 'M12 19V5m0 0 6 6M12 5 6 11',
   arrowDown: 'M12 5v14m0 0 6-6m-6 6-6-6',
-  alert: 'M12 9v4m0 3v.5M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z',
   clock: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   chevronRight: 'M9 5l7 7-7 7',
   chevronLeft: 'M15 5l-7 7 7 7',

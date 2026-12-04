@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import WidgetFrame from '../components/WidgetFrame';
 import Badge, { severityTone, severityRail } from '../components/ui/Badge';
 import EmptyState from '../components/ui/EmptyState';
-import Icon from '../components/ui/Icon';
 import { useDashboard } from '../hooks/useDashboard';
 import { eventsSince } from '../utils/metrics';
 import { formatRelativeTime, formatTime } from '../utils/format';
@@ -42,8 +41,7 @@ export default function PanelLiveAlerts({ id, variant = 'default', density }) {
       title="Live alerts"
       subtitle={'Last 24 hours'}
       actions={
-        <span className="flex items-center gap-1.5 text-tiny font-semibold text-danger-fg">
-          <Icon name="alert" size={13} />
+        <span className="text-tiny font-semibold text-danger-fg">
           {criticals} critical
         </span>
       }

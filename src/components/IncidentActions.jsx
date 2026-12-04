@@ -82,7 +82,7 @@ export default function IncidentActions() {
     <div className="flex flex-col items-start lg:items-end gap-1.5">
       <div className="flex items-center gap-2 flex-wrap">
         <Button size="sm" variant={acknowledged ? 'secondary' : 'danger'} onClick={acknowledge}>
-          <Icon name={acknowledged ? 'check' : 'alert'} size={13} />
+          {acknowledged ? <Icon name="check" size={13} /> : null}
           {acknowledged ? 'Acknowledged ' + formatTime(acknowledged) : 'Acknowledge'}
         </Button>
         <Button size="sm" onClick={copySummary}>

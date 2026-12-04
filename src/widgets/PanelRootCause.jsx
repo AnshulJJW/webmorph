@@ -101,9 +101,6 @@ export default function PanelRootCause({ id, variant = 'default', density }) {
           <div className="rounded-card border border-border bg-raised p-3">
             <p className="label-caps mb-1.5">Suspected cause</p>
             <div className="flex items-start gap-2">
-              <span className="text-danger-fg mt-0.5 shrink-0">
-                <Icon name="alert" size={15} />
-              </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-small font-semibold text-ink">
