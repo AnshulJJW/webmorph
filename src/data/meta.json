@@ -1,0 +1,13 @@
+{
+  "datasetToday": "2026-12-04",
+  "currency": "INR",
+  "currencySymbol": "₹",
+  "transactionCount": 500,
+  "eventCount": 100,
+  "incidentWindow": {
+    "start": "09:20",
+    "end": "13:10",
+    "label": "Bank API latency"
+  },
+  "generatedBy": "scripts/generateData.js"
+}

@@ -1,0 +1,193 @@
+# WebMorph — Intent-Adaptive Operations Dashboard
+
+A payments operations dashboard that **rebuilds its own interface around what
+you are trying to do**. You type what you want in plain English, and the screen
+reorganises itself into a workspace suited to that task — different widgets, a
+different structure, a different density, and in one case a different theme.
+
+Problem statement: **SNH-WD-02 — Interfaces That Reconfigure Around User Intent**
+
+---
+
+## The idea in one paragraph
+
+A normal dashboard shows everyone the same grid of cards and leaves them to
+hunt. WebMorph asks a different question: *what are you here to do?* Type
+"investigate failed transactions" and the dashboard becomes a four-step
+investigation workspace. Type "generate a sales report" and it becomes a
+revenue report with an export button. Type "the gateway is down, urgently" and
+it becomes a dark, compact incident console. This is not a theme switch and it
+is not responsive design — the set of widgets, their order, their size, the page
+structure and the chrome around them are all recomputed.
+
+---
+
+## Running it
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build into `dist/` (deploy this to Vercel as a static site) |
+| `npm run preview` | Serve the production build locally |
+| `npm run check` | Run 51 assertions over the intent engine, layout engine and CSV export |
+| `npm run generate:data` | Regenerate the mock dataset |
+
+There is no backend, no API key, no database and no external service. The
+production build is static files, so deploying to Vercel needs no configuration
+beyond "framework: Vite".
+
+---
+
+## Technology
+
+React 18 · Vite 5 · JavaScript (no TypeScript) · Tailwind CSS 3 · Recharts ·
+Framer Motion · local JSON · `localStorage`.
+
+No router: WebMorph is one screen whose *content* changes, so URLs would add
+ceremony without adding navigation.
+
+---
+
+## The five interface modes
+
+| Mode | Triggered by | What the screen becomes |
+| --- | --- | --- |
+| **Overview** | "overview", "dashboard", "summary" | A balanced operational dashboard: 5 KPIs, trend, alerts, failure breakdowns, merchants, failure table |
+| **Investigate Failures** | "investigate", "why are payments failing", "declined" | A **four-step workspace** — Failed transactions → Root cause → Related system events → Resolution — with a progress stepper, Back/Next, and everything irrelevant removed |
+| **Sales Report** | "revenue", "sales", "how much did we earn" | A **report**: document masthead with a generated-at line, an oversized revenue figure, revenue trend, merchant table, CSV export |
+| **Urgent Incident** | "down", "outage", "critical", "urgently" | A **dark, high-density incident console**: severity band, live quick actions, compact KPIs, root cause, event timeline, compact failure table |
+| **Compare Methods** | "compare UPI and cards", "which method performs better" | A **comparison board**: four aligned columns (UPI, card, netbanking, wallet) with identical metrics in identical positions, plus supporting charts |
+
+---
+
+## How the intent engine works
+
+`src/engine/intent.js` — rule-based keyword scoring. No machine learning, no
+network call, no LLM.
+
+1. The sentence is normalised (lower case, punctuation stripped).
+2. Each of the five intents owns a keyword table of `[keyword, weight]` pairs.
+   Weights run 1–5: `revenue` is worth 5, `merchant` is worth 2. Keywords are
+   stored as **stems** — `fail` matches *failed*, *failing* and *failure* — and
+   multi-word entries like `root cause` are matched as phrases.
+3. Every matching keyword adds its weight to that intent's score.
+4. **Urgency is scored separately** against its own word list (`urgent`, `down`,
+   `asap`, `critical`, …). Urgency switches the layout to high density, and adds
+   up to 4 points to the incident score — which is how *"the payment gateway is
+   down, investigate urgently"* resolves to the incident console rather than the
+   slower investigation workspace.
+5. Confidence combines two things:
+
+   ```
+   strength = min(1, topScore / 6)            // did we find enough evidence?
+   margin   = (topScore − runnerUp) / topScore // is the winner clearly ahead?
+   confidence = round(100 × (0.6 × strength + 0.4 × margin))
+   ```
+
+6. Below **55%** WebMorph does not guess. It keeps the current screen and asks,
+   offering the two best candidates — or all five when nothing matched at all.
+
+Clicking a chip instead of typing returns confidence 100, because nothing was
+inferred.
+
+---
+
+## How the layout engine works
+
+`src/engine/layout.js` takes **intent + screen width + accessibility setting +
+saved preferences + click history** and returns a plain object describing the
+screen: sections, widgets, widths, density, which filters to offer, and a list
+of plain-English rules explaining every decision.
+
+- Each intent has its own **blueprint** — its own sections in its own structure.
+  The investigation blueprint is a list of four steps; the incident blueprint is
+  three stacked bands. They are not the overview with cards hidden.
+- Widgets are sorted by **priority** inside each section. Pinning adds 60 points
+  (so a pin visibly wins), and frequent use adds at most 6 (so habit nudges
+  without taking over).
+- Below 768px every widget becomes full width and each section keeps only its
+  most important widgets. Between 768 and 1200px narrow widgets are widened.
+- Accessibility mode raises the type scale, strengthens contrast, widens cards,
+  shows fewer widgets at once and turns motion off.
+- Everything the engine decided is handed to the **"Why this layout?"** panel,
+  which is a readout — it does no reasoning of its own, so it can never disagree
+  with the layout you are looking at.
+
+---
+
+## The data and the story
+
+`src/data/` holds 500 transactions and 100 platform events covering seven days,
+generated by `scripts/generateData.js` from a fixed seed (so the dataset is
+reproducible).
+
+The dataset contains a deliberate incident: **today between 09:20 and 13:10,
+`gateway_timeout` failures spike roughly tenfold** while an upstream bank API
+slows down. The matching platform events are titled **"Bank API latency"**.
+
+Nothing in the UI hardcodes that story. `detectRootCause()` in
+`src/utils/metrics.js` counts today's failures per reason, compares each against
+the average of the previous six days, picks the **largest absolute increase**,
+and then finds the events whose `relatedFailureReason` matches. If the data
+changed, the dashboard would describe whatever was actually wrong.
+
+Timestamps are re-based on load: `meta.json` records the day the data was
+generated for, and `src/utils/dataset.js` shifts every row by the whole number of
+days between that date and the real today — so "today" is always today and the
+09:20–13:10 window is preserved.
+
+---
+
+## What is remembered
+
+All in `localStorage`, all optional, all survivable if storage is unavailable:
+
+| Key | Contents |
+| --- | --- |
+| `webmorph.preferences.v1` | Pinned and hidden widgets, **stored separately per intent** |
+| `webmorph.history.v1` | How often each widget was clicked |
+| `webmorph.feedback.v1` | "Was this layout helpful?" answers |
+| `webmorph.accessibility.v1` | Accessibility mode on/off |
+| `webmorph.checklist.v1` | Resolution checklist ticks |
+| `incident.ack.v1` | Incident acknowledgement time |
+
+---
+
+## The other documents
+
+| File | What it is for |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Every folder and file, what it does and how it connects |
+| [PROJECT_EXPLANATION.md](PROJECT_EXPLANATION.md) | A beginner-friendly walkthrough of the whole project |
+| [LESSONS.md](LESSONS.md) | The same material taught in ten lessons, with self-tests |
+| [JUDGES_QA.md](JUDGES_QA.md) | 46 technical questions and honest answers |
+| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | A three-minute live demo, scenario by scenario |
+
+## Known limitations
+
+- **Keyword matching, not language understanding.** The engine has no grammar.
+  It will not understand negation ("*not* a sales report"), sarcasm, typos or
+  languages other than English. Adding a keyword is a one-line change; that is
+  the trade for being explainable.
+- **The baseline is six days of mock data.** A real deployment would compare
+  against the same weekday, handle seasonality, and need far more history.
+- **Root cause is correlation, not proof.** It links a failure spike to events
+  that claim the same `relatedFailureReason`. A real system would need traces.
+- **The bundle is ~879 kB** (~240 kB gzipped), mostly Recharts and Framer
+  Motion. Code-splitting per mode would fix it; it was not worth the complexity
+  at this size.
+- **One `npm audit` advisory remains**, in `esbuild` via Vite 5. It affects only
+  the local dev server (a malicious website could query it while it runs); it is
+  not present in the static production build. Clearing it requires a breaking
+  jump to Vite 8.
+- **Dataset re-basing shifts by whole days**, so if you open the app early in the
+  morning, part of "today" sits slightly ahead of the clock.
+- **No component test framework.** `npm run check` covers the pure logic (intent
+  scoring, layout decisions, CSV escaping); the UI was verified by hand.

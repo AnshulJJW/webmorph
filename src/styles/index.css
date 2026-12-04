@@ -1,0 +1,261 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Global base styles and the accessibility mode.
+
+  Accessibility mode works by putting a single class on <html> ("a11y").
+  Every rule below it only applies in that mode, so no component needs to know
+  about accessibility settings in order to respond to them.
+*/
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans text-base antialiased;
+  margin: 0;
+  /* Numbers line up in columns - essential for financial tables. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible, consistent keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid #1E3A5F;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* A quieter scrollbar so dense tables do not look noisy. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd1da transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #cbd1da;
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+/* --- Accessibility mode ------------------------------------------------- */
+
+html.a11y body {
+  font-size: 16px;
+}
+/*
+  Every element in the app carries an explicit size class (text-small, text-tiny
+  and so on), so raising the body font size alone would change almost nothing.
+  These rules raise the whole type scale by roughly 15%, which is what
+  "increase text size" has to mean in practice.
+*/
+html.a11y .text-micro,
+html.a11y .label-caps {
+  font-size: 12.5px;
+  line-height: 18px;
+}
+html.a11y .text-tiny {
+  font-size: 14px;
+  line-height: 20px;
+}
+html.a11y .text-small {
+  font-size: 15px;
+  line-height: 23px;
+}
+html.a11y .text-base {
+  font-size: 16px;
+  line-height: 24px;
+}
+html.a11y .text-lead {
+  font-size: 18px;
+  line-height: 26px;
+}
+/* More room to read and bigger touch targets. */
+html.a11y .data-table tbody td {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+html.a11y .btn {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+html.a11y .metric-value {
+  letter-spacing: 0;
+}
+/* Stronger borders and darker secondary text = higher contrast. */
+html.a11y .card {
+  border-color: #99a2b0;
+}
+html.a11y .text-ink-muted {
+  color: #3d4757 !important;
+}
+html.a11y .text-ink-faint {
+  color: #4b5563 !important;
+}
+html.a11y :focus-visible {
+  outline-width: 3px;
+}
+/* Reduce clutter: decorative elements are hidden in accessibility mode. */
+html.a11y .decorative {
+  display: none !important;
+}
+
+/* Respect the OS "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- Small reusable component classes ----------------------------------- */
+
+@layer components {
+  .card {
+    @apply bg-surface border border-border rounded-card shadow-card;
+  }
+  .card-head {
+    @apply flex items-start justify-between gap-3 px-4 pt-3.5 pb-3 border-b border-border;
+  }
+  .card-title {
+    @apply text-small font-semibold text-ink leading-5;
+  }
+  .label-caps {
+    @apply text-tiny font-medium text-ink-muted;
+  }
+  .metric-value {
+    @apply font-semibold text-ink;
+  }
+  /* Dense data table used by every table widget. */
+  .data-table {
+    @apply w-full text-small border-collapse;
+  }
+  .data-table thead th {
+    @apply text-micro font-semibold uppercase tracking-wider text-ink-faint
+           text-left px-4 py-2 border-b border-border bg-raised whitespace-nowrap;
+  }
+  .data-table tbody td {
+    @apply px-4 py-2.5 border-b border-border/70 align-middle whitespace-nowrap;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-raised;
+  }
+}
+
+/* --- Buttons and badges -------------------------------------------------
+   These live as CSS classes rather than long Tailwind strings inside JSX for
+   one practical reason: the incident console (below) can then restyle every
+   button, badge, card and table in the whole app from a single block, without
+   any widget knowing that a dark mode exists. */
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-control border
+           text-small font-medium px-3 py-1.5 transition-colors
+           disabled:opacity-50 disabled:cursor-not-allowed select-none;
+  }
+  .btn--sm {
+    @apply text-tiny px-2.5 py-1;
+  }
+  .btn--primary {
+    @apply bg-brand-500 border-brand-500 text-white hover:bg-brand-600 hover:border-brand-600;
+  }
+  .btn--secondary {
+    @apply bg-surface border-border-strong text-ink hover:bg-raised hover:border-ink-faint;
+  }
+  .btn--ghost {
+    @apply bg-transparent border-transparent text-ink-muted hover:bg-canvas hover:text-ink;
+  }
+  .btn--danger {
+    @apply bg-danger-line border-danger-line text-white hover:brightness-95;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-control px-2 py-0.5
+           text-micro font-semibold whitespace-nowrap;
+  }
+  .badge--success { @apply bg-success-bg text-success-fg; }
+  .badge--warning { @apply bg-warning-bg text-warning-fg; }
+  .badge--danger  { @apply bg-danger-bg text-danger-fg; }
+  .badge--info    { @apply bg-info-bg text-info-fg; }
+  .badge--neutral { @apply bg-canvas text-ink-muted; }
+
+  /* The thin coloured rail used on alert rows and timeline entries. */
+  .rail { @apply border-l-2 pl-3; }
+  .rail--danger  { border-color: #D92D20; }
+  .rail--warning { border-color: #D97706; }
+  .rail--info    { border-color: #CBD1DA; }
+}
+
+/* --- Incident console theme ---------------------------------------------
+   Urgent mode wraps the dashboard in .console-scope. Every widget keeps using
+   .card / .data-table / text-ink as usual and is re-themed here. This is why
+   switching to the incident console is a layout decision, not a rewrite of
+   seventeen components. */
+
+.console-scope {
+  background: #15191f;
+  color: #e6eaf0;
+}
+.console-scope .card {
+  background: #1c222b;
+  border-color: #2c3540;
+  box-shadow: none;
+}
+.console-scope .card-head,
+.console-scope .border-border {
+  border-color: #2c3540 !important;
+}
+.console-scope .card-title,
+.console-scope .text-ink,
+.console-scope .metric-value {
+  color: #e9edf3;
+}
+.console-scope .text-ink-muted { color: #9aa5b5 !important; }
+.console-scope .text-ink-faint,
+.console-scope .label-caps { color: #7d889a !important; }
+.console-scope .bg-surface { background: #1c222b !important; }
+.console-scope .bg-raised,
+.console-scope .bg-canvas { background: #171c24 !important; }
+
+.console-scope .data-table thead th {
+  background: #171c24;
+  color: #7d889a;
+  border-color: #2c3540;
+}
+.console-scope .data-table tbody td { border-color: #252d38; }
+.console-scope .data-table tbody tr:hover { background: #222a35; }
+
+.console-scope .btn--secondary {
+  background: #232b36;
+  border-color: #3a4451;
+  color: #e6eaf0;
+}
+.console-scope .btn--secondary:hover { background: #2b3542; border-color: #4c586a; }
+.console-scope .btn--ghost { color: #9aa5b5; }
+.console-scope .btn--ghost:hover { background: #232b36; color: #e6eaf0; }
+
+/* Status tints need more saturation and less lightness on a dark surface. */
+
+.console-scope .badge--success { background: #0d2f22; color: #46d39a; }
+.console-scope .badge--warning { background: #35260c; color: #f3b54a; }
+.console-scope .badge--danger  { background: #3a1714; color: #ff8b82; }
+.console-scope .badge--info    { background: #142036; color: #7fb0ff; }
+.console-scope .badge--neutral { background: #232b36; color: #9aa5b5; }
+.console-scope .rail--info { border-color: #3a4451; }
+.console-scope :focus-visible { outline-color: #46d39a; }
