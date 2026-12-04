@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
 import WidgetFrame from '../components/WidgetFrame';
-import Badge from '../components/ui/Badge';
 import EmptyState from '../components/ui/EmptyState';
 import { useDashboard } from '../hooks/useDashboard';
-import { byPaymentMethod, summarize } from '../utils/metrics';
+import { byPaymentMethod } from '../utils/metrics';
 import {
   formatCurrency,
   formatCurrencyCompact,
@@ -20,15 +19,14 @@ import {
  * alignment is what makes a comparison readable: your eye runs across one row
  * and reads four values of the same thing.
  *
- * The best success rate is badged, and any method below the overall average is
- * badged too - so the answer to "which performs better?" is on screen, not
- * left as an exercise.
+ * The columns arrive sorted best-first, so rank is already carried by
+ * position. What position cannot show is the SIZE of the gap, so every column
+ * states its own distance from the leader in percentage points instead.
  */
-export default function BoardMethodComparison({ id, density }) {
+export default function BoardMethodComparison({ id }) {
   const { rows, setFilter, filters } = useDashboard();
 
   const methods = useMemo(() => byPaymentMethod(rows), [rows]);
-  const overall = useMemo(() => summarize(rows), [rows]);
 
   if (rows.length === 0) {
     return (
@@ -62,7 +60,6 @@ export default function BoardMethodComparison({ id, density }) {
       <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         {methods.map((method) => {
           const active = filters.method === method.method;
-          const belowAverage = method.count > 0 && method.successRate < overall.successRate;
 
           return (
             <button
@@ -76,30 +73,21 @@ export default function BoardMethodComparison({ id, density }) {
                   : 'border-border bg-raised hover:border-border-strong')
               }
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-small font-semibold text-ink">{method.label}</span>
-                {best && method.method === best.method && method.count > 0 ? (
-                  <Badge tone="success">best</Badge>
-                ) : belowAverage ? (
-                  <Badge tone="warning">below avg</Badge>
-                ) : null}
-              </div>
+              <span className="text-small font-semibold text-ink">{method.label}</span>
 
-              {/* The headline metric, with a meter underneath. */}
               <p className="metric-value text-metric-md mt-2">
                 {method.count > 0 ? formatPercent(method.successRate, 1) : '-'}
               </p>
               <p className="label-caps">success rate</p>
-
-              <div className="h-1.5 rounded-control bg-canvas overflow-hidden mt-2">
-                <div
-                  className="h-full rounded-control"
-                  style={{
-                    width: Math.max(2, method.successRate) + '%',
-                    background: belowAverage ? '#dc3c3d' : '#1E3A5F',
-                  }}
-                />
-              </div>
+              <p className="text-tiny text-ink-faint mt-0.5">
+                {method.count === 0
+                  ? 'nothing in range'
+                  : method.method === best.method
+                    ? 'highest of ' + withVolume.length
+                    : (best.successRate - method.successRate).toFixed(1) +
+                      ' points behind ' +
+                      best.label}
+              </p>
 
               <dl className="mt-3 flex flex-col gap-1.5 text-tiny">
                 <Row label="Transactions" value={formatNumber(method.count)} />

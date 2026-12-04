@@ -68,7 +68,6 @@ export default function TimelineSystemEvents({ id, variant = 'default', density 
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-small font-semibold text-ink">{event.title}</span>
                       <Badge tone={severityTone(event.severity)}>{event.severity}</Badge>
-                      {linked ? <Badge tone="danger">linked</Badge> : null}
                     </div>
                     <p className="text-tiny text-ink-muted mt-1">{event.description}</p>
                     <p className="font-mono text-micro text-ink-faint mt-1.5">

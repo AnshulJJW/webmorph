@@ -66,10 +66,7 @@ export default function PanelRootCause({ id, variant = 'default', density }) {
       <div className="flex flex-col gap-4">
         {/* The finding, in one sentence. */}
         <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <Badge tone="danger">anomaly</Badge>
-            <span className="text-lead font-semibold text-ink">{reasonLabel(cause.reason)}</span>
-          </div>
+          <span className="text-lead font-semibold text-ink">{reasonLabel(cause.reason)}</span>
           <p className="text-small text-ink-muted mt-1.5">
             {formatNumber(cause.todayCount)} failures today against a baseline of{' '}
             {cause.baselinePerDay.toFixed(1)} per day

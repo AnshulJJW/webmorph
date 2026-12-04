@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import WidgetFrame from '../components/WidgetFrame';
-import Badge from '../components/ui/Badge';
 import EmptyState from '../components/ui/EmptyState';
 import { useDashboard } from '../hooks/useDashboard';
 import { failedTransactions } from '../utils/metrics';
@@ -73,10 +72,14 @@ export default function TableFailedTransactions({ id, variant = 'default', densi
                 <td className="text-right font-medium tabular-nums">
                   {formatCurrencyExact(row.amount)}
                 </td>
-                <td>
-                  <Badge tone={row.failureReason === flagged ? 'danger' : 'neutral'}>
-                    {reasonLabel(row.failureReason)}
-                  </Badge>
+                <td
+                  className={
+                    row.failureReason === flagged
+                      ? 'font-semibold text-danger-fg'
+                      : 'text-ink-muted'
+                  }
+                >
+                  {reasonLabel(row.failureReason)}
                 </td>
               </tr>
             ))}
