@@ -167,8 +167,8 @@ All in `localStorage`, all optional, all survivable if storage is unavailable:
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Every folder and file, what it does and how it connects |
 | [PROJECT_EXPLANATION.md](PROJECT_EXPLANATION.md) | A beginner-friendly walkthrough of the whole project |
 | [LESSONS.md](LESSONS.md) | The same material taught in ten lessons, with self-tests |
-| [JUDGES_QA.md](JUDGES_QA.md) | 46 technical questions and honest answers |
-| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | A three-minute live demo, scenario by scenario |
+| [FAQ.md](FAQ.md) | 46 technical questions and honest answers, limitations included |
+| [WALKTHROUGH.md](WALKTHROUGH.md) | A three-minute guided tour, scenario by scenario |
 
 ## Known limitations
 

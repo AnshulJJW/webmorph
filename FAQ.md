@@ -1,6 +1,6 @@
-# JUDGES_QA.md
+# FAQ
 
-Realistic technical questions and answers for WebMorph. Answers describe only
+Technical questions and answers about WebMorph. Answers describe only
 what is actually implemented. Where something is a limitation, it says so —
 claiming a feature you do not have is the fastest way to lose a technical
 conversation.

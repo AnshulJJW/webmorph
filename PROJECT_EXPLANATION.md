@@ -89,8 +89,8 @@ framework, no jsdom. That one rule is what makes the interesting logic testable.
 
 Run with `npm run generate:data`. It writes the three JSON files. It uses a
 **seeded** random number generator (`mulberry32`) so the "random" data is the
-same every time — which means the numbers in the demo script, the README and
-`JUDGES_QA.md` never go stale.
+same every time — which means the numbers in the walkthrough, the README and
+`FAQ.md` never go stale.
 
 What it produces:
 

@@ -1,6 +1,7 @@
-# DEMO SCRIPT — three minutes
+# WALKTHROUGH — three minutes
 
-Rehearse this once and it fits comfortably in three minutes. Figures below are
+A guided tour of the five modes, in the order that makes the product make
+sense. It fits comfortably in three minutes. Figures below are
 from the bundled dataset, which is generated from a fixed seed, so they do not
 drift between runs.
 
