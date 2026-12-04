@@ -22,13 +22,14 @@ export default function AppHeader({
   return (
     <header className="sticky top-0 z-30 bg-surface border-b border-border">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
-        {/* Identity. The mark is three bars of unequal height - a layout that
-            has been rearranged, which is what the product does. */}
+        {/* Identity. Three bars in the product's own three colours, and in
+            its own proportions: most traffic is ordinary (navy), some warns
+            (amber), a little is critical (red). */}
         <div className="flex items-center gap-2.5 shrink-0">
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-            <rect x="1" y="9" width="5" height="12" rx="1.5" fill="#000000" />
-            <rect x="8.5" y="4" width="5" height="17" rx="1.5" fill="#000000" opacity="0.72" />
-            <rect x="16" y="1" width="5" height="20" rx="1.5" fill="#000000" opacity="0.44" />
+            <rect x="1" y="9" width="5" height="12" fill="#D92D20" />
+            <rect x="8.5" y="4" width="5" height="17" fill="#D97706" />
+            <rect x="16" y="1" width="5" height="20" fill="#1E3A5F" className="logo-data" />
           </svg>
           <div className="leading-tight">
             <p className="text-small font-semibold text-ink">WebMorph</p>

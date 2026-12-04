@@ -257,5 +257,8 @@ html.a11y .decorative {
 .console-scope .badge--danger  { background: #3a1714; color: #ff8b82; }
 .console-scope .badge--info    { background: #272725; color: #b5b1a8; }
 .console-scope .badge--neutral { background: #272725; color: #9d9a93; }
+/* Navy all but disappears on the console surface, so the mark uses the
+   same lighter data hue the dark charts do. */
+.console-scope .logo-data { fill: #7FA3D4; }
 .console-scope .rail--info { border-color: #3e3e3b; }
 .console-scope :focus-visible { outline-color: #f0efec; }

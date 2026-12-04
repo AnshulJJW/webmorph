@@ -1,5 +1,4 @@
 import Badge from './ui/Badge';
-import Icon from './ui/Icon';
 import IncidentActions from './IncidentActions';
 import { useDashboard } from '../hooks/useDashboard';
 import { formatDateTime, formatPercent, reasonLabel } from '../utils/format';
@@ -103,17 +102,13 @@ function ConsoleHeader({ events, rootCause }) {
   return (
     <header className="rounded-card border border-danger-line/40 bg-[#231317] px-4 py-3.5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex items-start gap-3">
-          <span className="mt-0.5 text-danger-line shrink-0">
-            <Icon name="alert" size={20} />
-          </span>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lead font-semibold text-console-text">Active incident</h1>
-              <span className="badge badge--danger">{counts.critical} critical</span>
-              <span className="badge badge--warning">{counts.warning} warning</span>
-            </div>
-            <p className="text-small text-console-muted mt-1">
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-lead font-semibold text-console-text">Active incident</h1>
+            <span className="badge badge--danger">{counts.critical} critical</span>
+            <span className="badge badge--warning">{counts.warning} warning</span>
+          </div>
+          <p className="text-small text-console-muted mt-1">
               {rootCause.found ? (
                 <>
                   {reasonLabel(rootCause.reason)} failures are{' '}
@@ -130,8 +125,7 @@ function ConsoleHeader({ events, rootCause }) {
               ) : (
                 'No anomaly detected against the 6-day baseline.'
               )}
-            </p>
-          </div>
+          </p>
         </div>
 
         <IncidentActions />
