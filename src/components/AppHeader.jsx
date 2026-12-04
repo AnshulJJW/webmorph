@@ -57,12 +57,12 @@ export default function AppHeader({
             aria-pressed={accessibility}
             title="Larger text, stronger contrast, fewer widgets, no motion"
           >
-            <Icon name="text" size={14} />
+            <Icon name="text" size={14} className="sm:hidden" />
             <span className="hidden sm:inline">Accessibility</span>
           </Button>
 
           <Button size="sm" onClick={onOpenExplain} title="Explain the current layout">
-            <Icon name="info" size={14} />
+            <Icon name="info" size={14} className="sm:hidden" />
             <span className="hidden sm:inline">Why this layout?</span>
           </Button>
 
