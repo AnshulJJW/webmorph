@@ -168,7 +168,7 @@ All in `localStorage`, all optional, all survivable if storage is unavailable:
 | [PROJECT_EXPLANATION.md](PROJECT_EXPLANATION.md) | A beginner-friendly walkthrough of the whole project |
 | [LESSONS.md](LESSONS.md) | The same material taught in ten lessons, with self-tests |
 | [FAQ.md](FAQ.md) | 46 technical questions and honest answers, limitations included |
-| [WALKTHROUGH.md](WALKTHROUGH.md) | A three-minute guided tour, scenario by scenario |
+| [WALKTHROUGH.md](WALKTHROUGH.md) | Try it yourself: what to type, what changes, and why |
 
 ## Known limitations
 

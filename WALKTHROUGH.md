@@ -1,152 +1,163 @@
-# WALKTHROUGH — three minutes
+# Walkthrough
 
-A guided tour of the five modes, in the order that makes the product make
-sense. It fits comfortably in three minutes. Figures below are
-from the bundled dataset, which is generated from a fixed seed, so they do not
-drift between runs.
+A guided tour you can run yourself in a few minutes. Each section gives you a
+sentence to type, what changes on screen, and why the app made that choice.
 
-**Before you start:** `npm run dev`, open http://localhost:5173, and click
-**Reset** so you begin on the overview. (If you have been clicking around,
-clear site data so pins and hidden widgets do not surprise you.)
+The dataset is generated from a fixed seed and bundled with the app, so the
+figures below are the ones you will see. Nothing is fetched and nothing is
+random between runs.
 
----
+```
+npm install
+npm run dev        # http://localhost:5173
+```
 
-## 0:00 — The premise (20 seconds)
-
-> "This is WebMorph, a payments operations dashboard. The problem statement was
-> interfaces that reconfigure around user intent. Most dashboards show everyone
-> the same grid and let them hunt. WebMorph asks what you're here to do, and
-> rebuilds the screen around that answer. Everything happens in the browser —
-> no backend, no AI API. The detection is a rule-based keyword engine I can
-> walk you through line by line."
-
-**On screen:** the overview — five KPIs (₹19.68L revenue, 500 transactions,
-81.6% success, 79 failed, ₹4,823 average ticket), trend, live alerts, failure
-breakdowns, merchants. *(On a narrow window you will see four KPIs, not five —
-that is the mobile cap in the layout engine doing its job.)*
+Press **Reset** in the header at any point to return to the overview.
 
 ---
 
-## 0:20 — Scenario 1: Investigate (40 seconds)
+## Start: the overview
 
-**Type:** `Investigate failed transactions`
+With no request typed, the app opens on a general operations view: five
+headline figures (₹19.68L revenue, 500 transactions, 81.6% success rate, 79
+failed, ₹4,823 average ticket), a volume trend, live alerts, failure
+breakdowns by reason and region, and top merchants.
 
-> "One sentence, and the dashboard is no longer a dashboard."
-
-**Point out, in this order:**
-
-1. **The structure changed.** Revenue, merchants and average ticket are gone.
-   In their place is a **four-step investigation**: Failed transactions → Root
-   cause → Related system events → Resolution, with a stepper and Back/Next.
-2. **The filters changed.** A failure-reason filter appeared, and the range
-   switched to **Today** — an investigation is about what is happening now.
-3. **Step 2 — Root cause.** Click it.
-   > "The app compared today against the previous six days and found
-   > **gateway timeout failures are 16 today against a baseline of 1.5 a day —
-   > 10.7×**, 53% of today's failures, ₹54,725 at risk, between 09:34 and 13:10.
-   > The suspected cause it links to is a platform event called **Bank API
-   > latency**. None of that is hardcoded — it compares the actual data."
-4. **Step 3 — Related system events.** Click it.
-   > "Linked events are pulled to the top, sit on a raised row, and the
-   > heading counts them. This is the connection between 'payments are timing
-   > out' and 'the bank API got slow'."
-5. **Step 4 — Resolution.** Click it.
-   > "A playbook specific to *this* failure reason — a gateway timeout gets
-   > infrastructure steps; an insufficient-funds spike would get different ones.
-   > The ticks are saved, and the evidence exports to CSV."
+This is the "show everyone the same grid" dashboard that the rest of the
+walkthrough moves away from.
 
 ---
 
-## 1:00 — Scenario 2: Sales report (30 seconds)
+## Type: `Investigate failed transactions`
 
-**Type:** `Generate a sales report`
+**What changes.** Revenue, merchants and average ticket disappear — they are
+not evidence. In their place the page becomes a **four-step investigation**:
+Failed transactions → Root cause → Related system events → Resolution, with a
+stepper and Back/Next. A failure-reason filter appears, and the date range
+switches to **Today**, because an investigation is about what is happening now.
 
-> "Same data, same app, a completely different document."
+**Step 2, Root cause,** is where the analysis is. The app counts today's
+failures per reason, divides the previous six days by six for a baseline, and
+takes the reason with the biggest absolute increase:
 
-**Point out:**
-- A **report masthead** — generated-at, currency, success rate — not a dashboard header.
-- The revenue figure is now the **hero number**, twice the width of its neighbours.
-  *(Same `KpiRevenue` component; the layout engine passed it `variant="hero"`.)*
-- Every failure widget is gone; a **merchant filter** has appeared.
-- In the **Export report** card, click **Transactions**. A real CSV of the
-  current selection downloads, built entirely in the browser, and the card
-  confirms it: *"Exported 500 transactions to webmorph-transactions-….csv"*.
+> Gateway timeout — **16 failures today against a baseline of 1.5 per day**
+> (10.7×), 53% of today's failures, ₹54,725 at risk, concentrated between
+> 09:34 and 13:10.
 
----
+It then looks for platform events whose `relatedFailureReason` matches, and
+surfaces **Bank API latency** as the suspected cause, with 11 linked events.
+That link is the whole point of the dataset: it is what connects *"payments
+are timing out"* to *"the bank API got slow"*.
 
-## 1:30 — Scenario 3: Urgent incident (35 seconds)
+**Step 4, Resolution,** is a checklist that depends on the reason found. A
+gateway timeout gets infrastructure steps; an insufficient-funds spike gets a
+different list, including "no infrastructure action needed". Ticks are saved to
+`localStorage`, so the checklist survives a reload.
 
-**Type:** `The payment gateway is down, investigate urgently`
-
-> "Note this sentence contains the word 'investigate' — but it does not open the
-> investigation workspace."
-
-**Point out:**
-- **The whole shell turns dark and compact.** Severity band at the top, live
-  alerts first, compact KPIs, root cause and timeline side by side.
-- **Why incident and not investigation:** urgency is scored separately.
-  "down" and "urgently" added points to the incident intent and switched the
-  layout to high density. Open **"Why this layout?"** and show the detected
-  urgency words.
-- **The quick actions are real.** Click **Copy summary** — a plain-text incident
-  summary with the real numbers goes to the clipboard. **Acknowledge** records a
-  timestamp. **Export failures** downloads a CSV. No fake buttons.
+*Code: `detectRootCause` and `resolutionSteps` in `src/utils/metrics.js`.*
 
 ---
 
-## 2:05 — Scenario 4: Compare methods (25 seconds)
+## Type: `Generate a sales report`
 
-**Type:** `Compare UPI and card performance`
+**What changes.** Same data, same app, a different kind of document. The page
+gets a report masthead rather than a dashboard header. Revenue becomes the
+hero figure, twice the width of its neighbours — the same `KpiRevenue`
+component, rendered with `variant="hero"` because the blueprint asked for it.
+Every failure widget is gone, and a merchant filter appears.
 
-**Point out:**
-- A **comparison board**: four columns, identical metrics in identical positions,
-  so your eye reads straight across — UPI 84.0%, netbanking 80.9%, card 79.2%,
-  wallet 77.1%. The columns are sorted best-first, so each one states the gap
-  instead: "3.1 points behind UPI".
-- Below it, **four small multiples** — one trend per method on the same scale,
-  instead of four coloured lines fighting in one chart.
-- Each column is a filter: click UPI and the whole dashboard narrows to UPI.
+In the **Export report** card, **Transactions** downloads a real CSV of the
+current selection, built in the browser with a `Blob` — no server involved.
 
 ---
 
-## 2:30 — Scenario 5: Explainability, personalisation, accessibility (25 seconds)
+## Type: `The payment gateway is down, investigate urgently`
 
-**Open "Why this layout?"**
+**What changes.** The whole shell turns dark and compact: a severity band at
+the top, live alerts first, compact KPIs, root cause and timeline side by side.
 
-> "Every transformation is explainable. Detected intent, the confidence score
-> and how it was reached, the keywords that matched, whether urgency was
-> detected, the device class and width, accessibility state, which widgets were
-> promoted and why, which were left out and why, and the numbered list of rules
-> the engine applied. The panel is a readout of the engine's own decisions, so
-> it can't disagree with what you're looking at."
+Worth noticing: that sentence contains the word *investigate*, but it does
+**not** open the investigation workspace. Urgency is scored on a separate axis
+from intent — "down" and "urgently" push the incident intent ahead and switch
+the layout to high density.
 
-**Then, quickly:**
-- **Pin** a widget — it jumps to the top of its section, and the pin is saved
-  *for that mode only*.
-- **Accessibility** — larger type, stronger contrast, fewer widgets at once,
-  motion off.
-- **Narrow the window** — single column, collapsed header, fewer widgets, no
-  horizontal scroll.
+The quick actions do real work. **Copy summary** puts a plain-text incident
+summary with the real figures on the clipboard, **Acknowledge** records a
+timestamp, and **Export failures** downloads a CSV.
 
----
-
-## 2:55 — Close (5 seconds)
-
-> "Five modes, seventeen widgets, one rule-based engine, no backend —
-> and `npm run check` runs 51 assertions over the detection logic, the layout
-> decisions and the CSV export."
+*The dark theme is one wrapper class, `.console-scope` in
+`src/styles/index.css`, which re-themes every card, table and button. No widget
+knows a dark mode exists.*
 
 ---
 
-## If you are asked to prove it is not scripted
+## Type: `Compare UPI and card performance`
 
-Type something the engine should *refuse* to guess at:
+**What changes.** A comparison board: four columns with identical metrics in
+identical positions, so the eye reads straight across rather than hunting.
 
-**Type:** `card issues`
+| | UPI | Netbanking | Card | Wallet |
+|---|---|---|---|---|
+| Success rate | 84.0% | 80.9% | 79.2% | 77.1% |
 
-> "40% confidence — below the 55% threshold. It matched 'card' for comparison
-> and 'issue' for investigation, and it's not confident enough to throw my
-> screen away. So it keeps the current layout and asks."
+The columns are sorted best-first, so rank is already carried by position. What
+position cannot show is the size of the gap, so each column states its own
+distance from the leader — "3.1 points behind UPI".
 
-Then type nonsense — `asdf qwerty` — and it offers all five modes instead of
+Below the board, the per-method trend is drawn as four small charts on a shared
+scale rather than four coloured lines in one chart. Each column is also a
+filter: click UPI and the whole page narrows to UPI.
+
+---
+
+## When the app is not sure
+
+Type `card issues`.
+
+Confidence comes out at **40%**, below the 55% threshold, because "card" points
+at comparison and "issue" points at investigation. Rather than guess and throw
+away the screen you are looking at, the app keeps the current layout and offers
+the two highest-scoring options as buttons.
+
+Type `asdf qwerty` and confidence is 0%, so it offers all five modes instead of
 inventing an answer.
+
+This is deliberate. A wrong guess costs the user more than a question does.
+
+---
+
+## Why this layout?
+
+The button in the header opens a readout of the engine's own decisions: the
+detected intent, the confidence score and how it was reached, which keywords
+matched and what each was worth, whether urgency was detected, the device class
+and width, the accessibility state, which widgets were promoted and why, which
+were left out and why, and a numbered list of the rules applied.
+
+The panel reads from the same object the renderer uses, so it cannot describe a
+layout other than the one on screen.
+
+---
+
+## Also worth trying
+
+- **Pin a widget.** It jumps to the top of its section, and the pin is saved
+  for that mode only — pinning in the incident console does not move it in the
+  sales report.
+- **Accessibility** in the header: larger type, stronger contrast, fewer
+  widgets at once, motion off.
+- **Narrow the window** to phone width: single column, fewer widgets, no
+  horizontal scrolling.
+- **Click a bar** in any failure chart to filter the whole page by it.
+
+---
+
+## Checking the logic
+
+```
+npm run check
+```
+
+51 assertions over intent detection, the layout engine and the CSV builder, in
+plain Node with no test framework — `src/engine/` and `src/utils/` never import
+React, which is what makes that possible.

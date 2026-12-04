@@ -8,3 +8,6 @@ webmorph-*.csv
 # Local editor/tooling config - never published
 .claude/
 skills-lock.json
+
+# My own recording notes - personal, not part of the project
+my-recording-script.md
