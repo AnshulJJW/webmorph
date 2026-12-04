@@ -65,7 +65,7 @@ export default function TableTopMerchants({ id, density }) {
                           className="absolute inset-y-0 left-0 rounded-control"
                           style={{
                             width: Math.max(2, merchant.successRate) + '%',
-                            background: merchant.successRate < 85 ? '#dc3c3d' : '#1E3A5F',
+                            background: merchant.successRate < 85 ? '#dc3c3d' : '#000000',
                           }}
                         />
                       </span>

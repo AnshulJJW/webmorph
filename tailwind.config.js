@@ -10,45 +10,49 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Neutral surfaces: a cool grey canvas with white cards on top.
+        // Neutral surfaces: a warm paper canvas with white cards on top.
         canvas: '#F2F0EC',
         surface: '#FFFFFF',
-        raised: '#FAFBFC',
-        border: '#E2E5EA',
-        'border-strong': '#CBD1DA',
+        raised: '#FAF9F7',
+        border: '#E3E0DA',
+        'border-strong': '#C8C4BB',
 
         // Text colours, from strongest to weakest.
-        ink: '#131A24',
-        'ink-muted': '#5A6678',
-        'ink-faint': '#8A94A4',
-        'ink-invert': '#F7F9FB',
+        ink: '#141414',
+        'ink-muted': '#5E5B55',
+        'ink-faint': '#8E8A82',
+        'ink-invert': '#FAF9F7',
 
-        // Brand accent - a deep navy. Used for focus, links and primary buttons.
+        // The accent is black. Everything the user acts on - focus rings,
+        // primary buttons, the selected chip, the data in a chart - is black
+        // on paper, so colour is left free to mean status and nothing else.
         brand: {
-          50: '#EEF1F7',
-          100: '#D4DCEA',
-          200: '#A8B8D4',
-          300: '#6B83AE',
-          400: '#3D5684',
-          500: '#1E3A5F',
-          600: '#182F4D',
-          700: '#12243B',
-          800: '#0C1826',
+          50: '#EFEDE8',
+          100: '#DDD9D2',
+          200: '#B9B5AC',
+          300: '#8A867D',
+          400: '#3A3833',
+          500: '#000000',
+          // 600 is LIGHTER than 500 on purpose: a black button cannot darken
+          // on hover, so it lifts instead.
+          600: '#333330',
+          700: '#1A1A17',
+          800: '#000000',
         },
 
         // Status colours. These map 1:1 to transaction and severity states.
         success: { bg: '#E7F6EE', fg: '#09764A', line: '#0F9D6E' },
         warning: { bg: '#FEF3DC', fg: '#92400E', line: '#D97706' },
         danger: { bg: '#FDECEA', fg: '#9A1C13', line: '#D92D20' },
-        info: { bg: '#E8F0FE', fg: '#1A4FBF', line: '#2563EB' },
+        info: { bg: '#EFEDE8', fg: '#4A4842', line: '#8A867D' },
 
         // The incident console inverts the whole shell, so it needs its own ramp.
         console: {
-          base: '#15191F',
-          panel: '#1C222B',
-          line: '#2C3540',
-          text: '#E6EAF0',
-          muted: '#98A3B3',
+          base: '#141414',
+          panel: '#1E1E1C',
+          line: '#323230',
+          text: '#EAEAE7',
+          muted: '#9D9A93',
         },
       },
       fontFamily: {
@@ -73,9 +77,9 @@ export default {
       },
       boxShadow: {
         card: 'none',
-        raised: '0 4px 12px -2px rgba(19, 26, 36, 0.10), 0 2px 4px -2px rgba(19, 26, 36, 0.06)',
-        panel: '-8px 0 32px -8px rgba(19, 26, 36, 0.18)',
-        focus: '0 0 0 3px rgba(30, 58, 95, 0.25)',
+        raised: '0 4px 12px -2px rgba(0, 0, 0, 0.10), 0 2px 4px -2px rgba(0, 0, 0, 0.06)',
+        panel: '-8px 0 32px -8px rgba(0, 0, 0, 0.18)',
+        focus: '0 0 0 3px rgba(0, 0, 0, 0.18)',
       },
       spacing: {
         gutter: '20px',

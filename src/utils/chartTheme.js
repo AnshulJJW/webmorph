@@ -13,31 +13,31 @@
  */
 
 const LIGHT = {
-  data: '#1E3A5F', // the single data hue, used for most bars and areas
-  dataSoft: 'rgba(0, 137, 123, 0.14)',
+  data: '#000000', // the single data hue, used for most bars and areas
+  dataSoft: 'rgba(0, 0, 0, 0.10)',
   danger: '#dc3c3d', // failures, critical severity
   warning: '#fbb315',
   good: '#0aac23',
-  muted: '#CBD1DA', // de-emphasised bars in an "emphasis" chart
-  grid: '#E8EBEF',
-  axis: '#5A6678',
+  muted: '#C8C4BB', // de-emphasised bars in an "emphasis" chart
+  grid: '#E6E3DD',
+  axis: '#5E5B55',
   surface: '#FFFFFF',
-  border: '#E2E5EA',
-  label: '#131A24',
+  border: '#E3E0DA',
+  label: '#141414',
 };
 
 const DARK = {
-  data: '#7FA3D4',
-  dataSoft: 'rgba(39, 163, 145, 0.18)',
+  data: '#C9C4BA',
+  dataSoft: 'rgba(201, 196, 186, 0.14)',
   danger: '#eb6263',
   warning: '#fbb315',
   good: '#0aac23',
-  muted: '#3A4451',
-  grid: '#252D38',
-  axis: '#8F9AAA',
-  surface: '#1C222B',
-  border: '#2C3540',
-  label: '#E9EDF3',
+  muted: '#3E3E3B',
+  grid: '#2A2A28',
+  axis: '#938F88',
+  surface: '#1E1E1C',
+  border: '#323230',
+  label: '#F0EFEC',
 };
 
 /** Pick the right set. Every chart widget calls this once. */

@@ -80,7 +80,7 @@ export default function ChartMethodComparison({ id, variant = 'default', density
             />
             <YAxis type="category" dataKey="label" {...axis} width={76} />
             <Tooltip
-              cursor={{ fill: dark ? 'rgba(255,255,255,0.04)' : 'rgba(19,26,36,0.04)' }}
+              cursor={{ fill: dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)' }}
               content={
                 <ChartTooltip
                   dark={dark}

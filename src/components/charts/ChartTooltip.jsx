@@ -8,13 +8,12 @@
  * `formatValue` lets each chart decide how to print its numbers - a currency
  * chart and a count chart need different formatting but the same tooltip.
  */
+import { chartColors } from '../../utils/chartTheme';
+
 export default function ChartTooltip({ active, payload, label, formatValue, dark }) {
   if (!active || !payload || payload.length === 0) return null;
 
-  const background = dark ? '#232B36' : '#FFFFFF';
-  const border = dark ? '#3A4451' : '#E2E5EA';
-  const text = dark ? '#E9EDF3' : '#131A24';
-  const muted = dark ? '#9AA5B5' : '#5A6678';
+  const { surface: background, border, label: text, axis: muted } = chartColors(dark);
 
   return (
     <div

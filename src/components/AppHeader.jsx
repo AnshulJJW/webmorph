@@ -26,9 +26,9 @@ export default function AppHeader({
             has been rearranged, which is what the product does. */}
         <div className="flex items-center gap-2.5 shrink-0">
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-            <rect x="1" y="9" width="5" height="12" rx="1.5" fill="#1E3A5F" />
-            <rect x="8.5" y="4" width="5" height="17" rx="1.5" fill="#1E3A5F" opacity="0.72" />
-            <rect x="16" y="1" width="5" height="20" rx="1.5" fill="#1E3A5F" opacity="0.44" />
+            <rect x="1" y="9" width="5" height="12" rx="1.5" fill="#000000" />
+            <rect x="8.5" y="4" width="5" height="17" rx="1.5" fill="#000000" opacity="0.72" />
+            <rect x="16" y="1" width="5" height="20" rx="1.5" fill="#000000" opacity="0.44" />
           </svg>
           <div className="leading-tight">
             <p className="text-small font-semibold text-ink">WebMorph</p>
