@@ -32,6 +32,12 @@ export default function WidgetFrame({
   const pinned = isPinned(id);
 
   // Any click inside the widget counts as "I used this one".
+  // This must run in the BUBBLE phase, not capture: tracking sets state, and a
+  // state update dispatched before the click reaches its target re-renders the
+  // widget mid-click. That resets a controlled input's DOM value, React's change
+  // tracker then sees no change, and onChange never fires - which silently broke
+  // the resolution checklist's checkboxes. Nothing here stops propagation, so
+  // bubbling reaches this handler just as reliably.
   const handleInteraction = () => trackWidget(id);
 
   const controls = (
@@ -70,7 +76,7 @@ export default function WidgetFrame({
   return (
     <section
       className={shell + ' ' + className}
-      onClickCapture={handleInteraction}
+      onClick={handleInteraction}
       aria-label={title}
     >
       {variant === 'bare' || variant === 'metric' ? (
