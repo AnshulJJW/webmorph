@@ -46,8 +46,9 @@ that is the mobile cap in the layout engine doing its job.)*
    > The suspected cause it links to is a platform event called **Bank API
    > latency**. None of that is hardcoded — it compares the actual data."
 4. **Step 3 — Related system events.** Click it.
-   > "Linked events are pulled to the top and badged. This is the connection
-   > between 'payments are timing out' and 'the bank API got slow'."
+   > "Linked events are pulled to the top, sit on a raised row, and the
+   > heading counts them. This is the connection between 'payments are timing
+   > out' and 'the bank API got slow'."
 5. **Step 4 — Resolution.** Click it.
    > "A playbook specific to *this* failure reason — a gateway timeout gets
    > infrastructure steps; an insufficient-funds spike would get different ones.
@@ -98,8 +99,9 @@ that is the mobile cap in the layout engine doing its job.)*
 
 **Point out:**
 - A **comparison board**: four columns, identical metrics in identical positions,
-  so your eye reads straight across — UPI 84.0% (best), netbanking 80.9%, card
-  79.2%, wallet 77.1%, each badged against the overall average.
+  so your eye reads straight across — UPI 84.0%, netbanking 80.9%, card 79.2%,
+  wallet 77.1%. The columns are sorted best-first, so each one states the gap
+  instead: "3.1 points behind UPI".
 - Below it, **four small multiples** — one trend per method on the same scale,
   instead of four coloured lines fighting in one chart.
 - Each column is a filter: click UPI and the whole dashboard narrows to UPI.

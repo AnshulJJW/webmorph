@@ -73,11 +73,16 @@ function rebase(rows) {
   for (let i = 0; i < rows.length; i++) {
     let ms = Date.parse(rows[i].timestamp) + shift;
 
-    // A row can land slightly in the future when the app is opened earlier in
-    // the day than the data was generated. Pull it back so nothing is dated
-    // ahead of the clock; the index spreads the pulled-back rows out instead of
-    // stacking them all on the same minute.
-    if (ms > nowMs) ms = nowMs - (i % 90) * 60 * 1000;
+    // A row can land in the future when the app is opened earlier in the day
+    // than the data was generated. Pull it back so nothing is dated ahead of
+    // the clock; the index spreads the pulled-back rows out instead of stacking
+    // them all on the same minute.
+    //
+    // The floor matters: without it, the 90-minute spread reaches back past
+    // midnight before 01:29, which moves today's rows into YESTERDAY. That
+    // empties today, inflates the 6-day baseline, and detectRootCause stops
+    // finding the incident - the whole investigation has nothing to explain.
+    if (ms > nowMs) ms = Math.max(TODAY_START_MS, nowMs - (i % 90) * 60 * 1000);
 
     const date = new Date(ms);
     out.push({
