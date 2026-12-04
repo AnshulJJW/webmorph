@@ -46,9 +46,9 @@ export default function ChecklistResolution({ id, density }) {
             </span>
             <span className="text-ink-muted tabular-nums">{progress}%</span>
           </div>
-          <div className="h-1.5 rounded-pill bg-canvas overflow-hidden">
+          <div className="h-1.5 rounded-control bg-canvas overflow-hidden">
             <div
-              className="h-full rounded-pill bg-brand-500 transition-all duration-300"
+              className="h-full rounded-control bg-brand-500 transition-all duration-300"
               style={{ width: Math.max(2, progress) + '%' }}
             />
           </div>
@@ -80,7 +80,7 @@ export default function ChecklistResolution({ id, density }) {
                     >
                       {step.text}
                     </span>
-                    <span className="block text-micro text-ink-faint uppercase tracking-wider mt-0.5">
+                    <span className="block text-tiny text-ink-faint mt-0.5">
                       {step.owner}
                     </span>
                   </span>

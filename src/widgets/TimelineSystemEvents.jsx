@@ -71,7 +71,7 @@ export default function TimelineSystemEvents({ id, variant = 'default', density 
                       {linked ? <Badge tone="danger">linked</Badge> : null}
                     </div>
                     <p className="text-tiny text-ink-muted mt-1">{event.description}</p>
-                    <p className="text-micro text-ink-faint mt-1.5 uppercase tracking-wider">
+                    <p className="font-mono text-micro text-ink-faint mt-1.5">
                       {event.affectedService} &middot; {eventTypeLabel(event.eventType)}
                     </p>
                   </div>

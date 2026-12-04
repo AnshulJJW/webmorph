@@ -143,7 +143,7 @@ html.a11y .decorative {
     @apply w-full text-small border-collapse;
   }
   .data-table thead th {
-    @apply text-micro font-semibold uppercase tracking-wider text-ink-faint
+    @apply text-tiny font-semibold text-ink-muted
            text-left px-4 py-2 border-b border-border bg-raised whitespace-nowrap;
   }
   .data-table tbody td {

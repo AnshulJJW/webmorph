@@ -31,7 +31,7 @@ export default function ChartTooltip({ active, payload, label, formatValue, dark
         <div key={entry.dataKey || entry.name} className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-1.5" style={{ color: muted }}>
             <span
-              className="inline-block w-2 h-2 rounded-sm"
+              className="inline-block w-2 h-2 rounded-control"
               style={{ background: entry.color || entry.fill }}
             />
             {entry.name}

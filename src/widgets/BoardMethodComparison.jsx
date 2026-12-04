@@ -91,9 +91,9 @@ export default function BoardMethodComparison({ id, density }) {
               </p>
               <p className="label-caps">success rate</p>
 
-              <div className="h-1.5 rounded-pill bg-canvas overflow-hidden mt-2">
+              <div className="h-1.5 rounded-control bg-canvas overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-pill"
+                  className="h-full rounded-control"
                   style={{
                     width: Math.max(2, method.successRate) + '%',
                     background: belowAverage ? '#dc3c3d' : '#1E3A5F',

@@ -155,7 +155,7 @@ export default function ChartTransactionsOverTime({ id, variant = 'default', den
 function LegendItem({ color, label }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="w-2.5 h-2.5 rounded-sm" style={{ background: color }} />
+      <span className="w-2.5 h-2.5 rounded-control" style={{ background: color }} />
       {label}
     </span>
   );

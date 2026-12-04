@@ -70,7 +70,6 @@ export default {
       borderRadius: {
         card: '2px',
         control: '2px',
-        pill: '999px',
       },
       boxShadow: {
         card: 'none',

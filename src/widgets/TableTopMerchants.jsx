@@ -60,9 +60,9 @@ export default function TableTopMerchants({ id, density }) {
                   </td>
                   <td className="w-32">
                     <div className="flex items-center gap-2">
-                      <span className="relative block h-1.5 flex-1 rounded-pill bg-canvas overflow-hidden">
+                      <span className="relative block h-1.5 flex-1 rounded-control bg-canvas overflow-hidden">
                         <span
-                          className="absolute inset-y-0 left-0 rounded-pill"
+                          className="absolute inset-y-0 left-0 rounded-control"
                           style={{
                             width: Math.max(2, merchant.successRate) + '%',
                             background: merchant.successRate < 85 ? '#dc3c3d' : '#1E3A5F',

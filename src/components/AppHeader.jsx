@@ -32,7 +32,7 @@ export default function AppHeader({
           </svg>
           <div className="leading-tight">
             <p className="text-small font-semibold text-ink">WebMorph</p>
-            <p className="text-micro uppercase tracking-wider text-ink-faint hidden sm:block">
+            <p className="text-tiny text-ink-faint hidden sm:block">
               Payments operations
             </p>
           </div>

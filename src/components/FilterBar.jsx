@@ -56,7 +56,7 @@ export default function FilterBar() {
               onClick={() => setFilter('range', option.value)}
               aria-pressed={filters.range === option.value}
               className={
-                'text-tiny font-medium px-2.5 py-1 rounded-[4px] transition-colors ' +
+                'text-tiny font-medium px-2.5 py-1 rounded-control transition-colors ' +
                 (filters.range === option.value
                   ? 'bg-brand-500 text-white'
                   : 'text-ink-muted hover:text-ink')

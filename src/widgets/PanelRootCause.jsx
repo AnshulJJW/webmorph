@@ -120,7 +120,7 @@ export default function PanelRootCause({ id, variant = 'default', density }) {
                   </span>
                 </div>
                 <p className="text-tiny text-ink-muted mt-1">{cause.primaryEvent.description}</p>
-                <p className="text-micro text-ink-faint mt-1.5 uppercase tracking-wider">
+                <p className="font-mono text-micro text-ink-faint mt-1.5">
                   {cause.primaryEvent.affectedService} &middot; {cause.events.length} linked event
                   {cause.events.length === 1 ? '' : 's'}
                 </p>

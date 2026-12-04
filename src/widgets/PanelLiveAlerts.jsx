@@ -69,7 +69,7 @@ export default function PanelLiveAlerts({ id, variant = 'default', density }) {
                   <p className="text-tiny text-ink-muted mt-0.5 line-clamp-2">
                     {event.description}
                   </p>
-                  <p className="text-micro text-ink-faint mt-1 uppercase tracking-wider">
+                  <p className="font-mono text-micro text-ink-faint mt-1">
                     {event.affectedService}
                   </p>
                 </div>

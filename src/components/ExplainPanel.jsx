@@ -67,9 +67,9 @@ export default function ExplainPanel({ onClose, intentResult }) {
             <span className="metric-value text-metric-md">{explain.confidence}%</span>
             <span className="text-small text-ink-muted">confidence</span>
           </div>
-          <div className="h-1.5 rounded-pill bg-canvas overflow-hidden mt-2">
+          <div className="h-1.5 rounded-control bg-canvas overflow-hidden mt-2">
             <div
-              className="h-full rounded-pill"
+              className="h-full rounded-control"
               style={{
                 width: Math.max(2, explain.confidence) + '%',
                 // the dark console needs a lighter fill or the bar vanishes
@@ -95,7 +95,7 @@ export default function ExplainPanel({ onClose, intentResult }) {
               {explain.matchedKeywords.map((keyword) => (
                 <span
                   key={keyword}
-                  className="text-tiny font-mono px-1.5 py-0.5 rounded-[4px] bg-brand-50 text-brand-700 border border-brand-100"
+                  className="text-tiny font-mono px-1.5 py-0.5 rounded-control bg-brand-50 text-brand-700 border border-brand-100"
                 >
                   {keyword}
                 </span>
@@ -114,7 +114,7 @@ export default function ExplainPanel({ onClose, intentResult }) {
                 {explain.urgencyKeywords.map((keyword) => (
                   <span
                     key={keyword}
-                    className="text-tiny font-mono px-1.5 py-0.5 rounded-[4px] bg-danger-bg text-danger-fg"
+                    className="text-tiny font-mono px-1.5 py-0.5 rounded-control bg-danger-bg text-danger-fg"
                   >
                     {keyword}
                   </span>
@@ -138,7 +138,7 @@ export default function ExplainPanel({ onClose, intentResult }) {
                   (index === facts.length - 1 && facts.length % 2 === 1 ? 'col-span-2' : '')
                 }
               >
-                <dt className="text-micro uppercase tracking-wider text-ink-faint">
+                <dt className="text-tiny text-ink-faint">
                   {fact.label}
                 </dt>
                 <dd className="text-small font-medium text-ink mt-0.5 capitalize">{fact.value}</dd>

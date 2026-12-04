@@ -55,7 +55,7 @@ export default function InvestigationStepper() {
                 >
                   <span
                     className={
-                      'w-5 h-5 rounded-full grid place-items-center text-micro font-semibold shrink-0 ' +
+                      'w-5 h-5 rounded-control grid place-items-center text-micro font-semibold shrink-0 ' +
                       (done
                         ? 'bg-brand-500 text-white'
                         : current

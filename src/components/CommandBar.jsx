@@ -61,7 +61,7 @@ export default function CommandBar({ onSubmit, onPickIntent, activeIntent, lastQ
       </form>
 
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-micro uppercase tracking-wider text-ink-faint mr-1">Try</span>
+        <span className="text-tiny text-ink-faint mr-1">Try</span>
         {CHIPS.map((intentId) => {
           const meta = INTENT_META[intentId];
           const active = activeIntent === intentId;
@@ -72,7 +72,7 @@ export default function CommandBar({ onSubmit, onPickIntent, activeIntent, lastQ
               onClick={() => onPickIntent(intentId)}
               title={meta.description}
               className={
-                'text-tiny px-2.5 py-1 rounded-pill border transition-colors ' +
+                'text-tiny px-2.5 py-1 rounded-control border transition-colors ' +
                 (active
                   ? 'bg-brand-500 border-brand-500 text-white font-medium'
                   : 'bg-surface border-border text-ink-muted hover:border-border-strong hover:text-ink')
