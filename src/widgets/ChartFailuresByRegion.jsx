@@ -7,6 +7,7 @@ import {
   CartesianGrid,
   Tooltip,
   LabelList,
+  Cell,
   ResponsiveContainer,
 } from 'recharts';
 import WidgetFrame from '../components/WidgetFrame';
@@ -25,7 +26,7 @@ import { formatNumber, formatPercent } from '../utils/format';
  * where the volume is; the rate tells you where the problem is.
  */
 export default function ChartFailuresByRegion({ id, density }) {
-  const { rows, dark } = useDashboard();
+  const { rows, dark, setFilter, filters } = useDashboard();
   const colors = chartColors(dark);
   const axis = axisProps(colors);
   const height = chartHeight(density);
@@ -42,7 +43,11 @@ export default function ChartFailuresByRegion({ id, density }) {
   }
 
   return (
-    <WidgetFrame id={id} title="Failures by region" subtitle="Count, with failure rate on hover">
+    <WidgetFrame
+      id={id}
+      title="Failures by region"
+      subtitle="Click a bar to filter - rate shown on hover"
+    >
       <div style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
@@ -72,10 +77,20 @@ export default function ChartFailuresByRegion({ id, density }) {
             <Bar
               dataKey="value"
               name="Failures"
-              fill={colors.data}
               radius={[0, 4, 4, 0]}
               barSize={density === 'compact' ? 14 : 18}
+              onClick={(entry) =>
+                setFilter('region', filters.region === entry.name ? 'all' : entry.name)
+              }
+              cursor="pointer"
             >
+              {data.map((item) => (
+                <Cell
+                  key={item.name}
+                  fill={colors.data}
+                  opacity={filters.region === 'all' || filters.region === item.name ? 1 : 0.35}
+                />
+              ))}
               <LabelList
                 dataKey="value"
                 position="right"

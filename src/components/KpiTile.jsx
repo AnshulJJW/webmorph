@@ -1,5 +1,7 @@
+import { motion } from 'framer-motion';
 import WidgetFrame from './WidgetFrame';
 import Icon from './ui/Icon';
+import { useDashboard } from '../hooks/useDashboard';
 
 /**
  * The shared presentation for all five KPI widgets.
@@ -30,6 +32,7 @@ export default function KpiTile({
   density = 'normal',
 }) {
   const hero = variant === 'hero';
+  const { animate } = useDashboard();
 
   // Work out whether the change is good news, bad news, or neutral.
   let tone = 'text-ink-muted';
@@ -54,7 +57,21 @@ export default function KpiTile({
     <WidgetFrame id={id} title={label} variant="metric">
       <div className={hero ? 'pt-3 pr-4 flex flex-col h-full justify-center' : density === 'compact' ? 'pt-2 pr-3' : 'pt-3 pr-4'}>
         <p className="label-caps">{label}</p>
-        <p className={'metric-value mt-1 ' + valueClass}>{value}</p>
+        {/* Re-keyed on the value, so changing a filter visibly refreshes the
+            number instead of swapping it silently. */}
+        {animate ? (
+          <motion.p
+            key={value}
+            initial={{ opacity: 0.35 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25 }}
+            className={'metric-value mt-1 ' + valueClass}
+          >
+            {value}
+          </motion.p>
+        ) : (
+          <p className={'metric-value mt-1 ' + valueClass}>{value}</p>
+        )}
 
         <div className="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
           {deltaText ? (
