@@ -512,4 +512,21 @@ export function eventsSince(events, hours) {
   return out;
 }
 
+/** Worst severity first, then newest. */
+const SEVERITY_RANK = { critical: 0, warning: 1, info: 2 };
+
+/**
+ * The open alerts: everything worth waking someone for in the last `hours`.
+ *
+ * Sorted by SEVERITY first and only then by time. The widget shows 6-8 rows, so
+ * sorting by time alone could push a critical outage off the bottom of the list
+ * behind a handful of newer warnings.
+ */
+export function openAlerts(events, hours = 24) {
+  const recent = eventsSince(events, hours).filter((event) => event.severity !== 'info');
+  return recent.sort(
+    (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || b.ms - a.ms
+  );
+}
+
 export { DAY_MS };

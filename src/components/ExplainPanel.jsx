@@ -18,6 +18,9 @@ export default function ExplainPanel({ onClose, intentResult }) {
   const { layout, showWidget, dark } = useDashboard();
   const explain = layout.explain;
 
+  // The filter values the engine pulled out of the sentence (src/engine/entities.js).
+  const scope = intentResult && intentResult.entities ? intentResult.entities.matched : [];
+
   const facts = [
     { label: 'Detected intent', value: explain.intentLabel },
     { label: 'Confidence', value: explain.confidence + '%' },
@@ -124,6 +127,25 @@ export default function ExplainPanel({ onClose, intentResult }) {
           ) : null}
         </section>
 
+        {/* Scope taken from the sentence. Separate from the keywords above:
+            those chose the LAYOUT, these chose the DATA. */}
+        {scope.length > 0 ? (
+          <section>
+            <p className="label-caps mb-2">Filters applied from your request</p>
+            <dl className="flex flex-col gap-1.5">
+              {scope.map((item) => (
+                <div key={item.key} className="flex items-baseline gap-2 text-small">
+                  <dt className="text-ink-faint w-20 shrink-0">{item.key}</dt>
+                  <dd className="font-medium text-ink">{item.label}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-tiny text-ink-faint mt-2">
+              Remove any of these from the chips above the dashboard.
+            </p>
+          </section>
+        ) : null}
+
         {/* Context */}
         <section>
           <p className="label-caps mb-2">Context used</p>
@@ -141,7 +163,7 @@ export default function ExplainPanel({ onClose, intentResult }) {
                 <dt className="text-tiny text-ink-faint">
                   {fact.label}
                 </dt>
-                <dd className="text-small font-medium text-ink mt-0.5 capitalize">{fact.value}</dd>
+                <dd className="text-small font-medium text-ink mt-0.5 first-letter:uppercase">{fact.value}</dd>
               </div>
             ))}
           </dl>

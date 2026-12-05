@@ -1,8 +1,8 @@
 {
-  "datasetToday": "2026-12-04",
+  "datasetToday": "2026-12-05",
   "currency": "INR",
   "currencySymbol": "₹",
-  "transactionCount": 500,
+  "transactionCount": 552,
   "eventCount": 100,
   "incidentWindow": {
     "start": "09:20",

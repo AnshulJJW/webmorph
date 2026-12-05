@@ -65,11 +65,11 @@ webmorph/
 ├── index.html                 the single HTML page Vite serves
 ├── scripts/
 │   ├── generateData.js        writes the mock dataset (run once, committed)
-│   └── selfcheck.js           51 assertions over the pure logic
+│   └── selfcheck.js           81 assertions over the pure logic
 └── src/
     ├── main.jsx               mounts <App/> into #root
     ├── App.jsx                state + wiring; no detection or layout maths
-    ├── data/                  the generated JSON
+    ├── data/                  the generated JSON + dataSource.js, the data seam
     ├── engine/                decisions, as plain data (no React)
     ├── utils/                 pure functions (no React)
     ├── hooks/                 reusable React state helpers
@@ -88,13 +88,25 @@ Node, with no browser and no test framework.
 
 | File | Contents |
 | --- | --- |
-| `transactions.json` | 500 payments over 7 days: `id, timestamp, amount, status, failureReason, paymentMethod, region, merchant` |
+| `transactions.json` | 552 payments over 7 days: `id, timestamp, amount, status, failureReason, paymentMethod, region, merchant` |
 | `systemEvents.json` | 100 platform events: `id, timestamp, eventType, severity, title, description, affectedService, relatedFailureReason` |
 | `meta.json` | The day the data was generated for, currency, counts, incident window |
 
 `relatedFailureReason` is the single most important field in the whole dataset:
 it is the link that lets the app connect *"payments are timing out"* to *"the
 bank API got slow"*.
+
+---
+
+## `src/data/dataSource.js` — the seam
+
+The one module that knows where data comes from. `App.jsx` calls
+`getTransactions()`, `getEvents()` and `getMeta()`; the widgets read whatever
+lands in context. Putting a REST API behind the dashboard is a change to this
+file plus loading state in `App.jsx` — see the Scalability section of
+[README.md](README.md). `getAlerts()` is the open-alert list (critical and
+warning, last 24 hours, worst first), shared with the live alerts widget through
+`openAlerts()` in `utils/metrics.js`.
 
 ---
 
@@ -106,10 +118,25 @@ Turns a sentence into `{ intent, confidence, matchedKeywords, urgent, … }`.
 - `INTENT_META` — labels and descriptions for the five intents, used by the UI.
 - `INTENT_KEYWORDS` — the five keyword tables, `[stem, weight]`.
 - `URGENCY_KEYWORDS` — scored separately, because "how urgent is this?" is a
-  different question from "what do you want?".
-- `detectIntent(text)` — the main function.
+  different question from "what do you want?". Urgency raises density only; it
+  adds nothing to any intent's score. What opens the incident console is a
+  system-state phrase (`is down`, `not reachable`, `broken`), which lives in the
+  incident keyword table like any other evidence.
+- `detectIntent(text, merchants)` — the main function. It calls
+  `extractEntities()` and returns the extracted `filters` alongside the intent.
 - `intentFromChoice(id)` — for chips and clarification answers; confidence 100.
 - `describeConfidence(result)` — one sentence for the Why panel.
+
+### `entities.js`
+Turns the same sentence into `{ filters, matched }` — the *scope* half of the
+request, where `intent.js` finds the *task*.
+
+- `METHOD_TERMS`, `REGION_TERMS`, `REASON_TERMS`, `RANGE_TERMS` — a phrase list
+  per filter value, longest phrase first.
+- `extractEntities(text, merchants)` — the main function. Merchant names are
+  **passed in** by the caller rather than imported, so this file obeys the
+  no-JSON rule and runs under `npm run check`.
+- `normalize(text)` — shared with `intent.js`, which re-exports it.
 
 ### `widgetRegistry.js`
 Pure configuration: for each of the 17 widgets, its `id`, `title`, `tags`,

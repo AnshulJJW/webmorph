@@ -277,6 +277,9 @@ const BLUEPRINTS = {
 
 /** Pinning should clearly beat the designed order, so the boost is large. */
 const PIN_BOOST = 60;
+/** The grid is 12 columns wide, the same number the renderer uses. */
+const GRID_COLUMNS = 12;
+
 /** Habit should only nudge, never take over. One point per click, max 6. */
 const HISTORY_BOOST_MAX = 6;
 
@@ -293,6 +296,35 @@ function resolveCols(cols, device, accessibility) {
   if (device === 'tablet') return Math.min(12, Math.max(6, cols));
   if (accessibility) return Math.min(12, Math.max(6, cols));
   return cols;
+}
+
+/**
+ * Widen a widget that ends up alone on its row to the full 12 columns.
+ *
+ * The blueprints give each widget the width that suits it (a chart 8, a table
+ * 7), but after sorting and trimming those widths rarely add up to exactly 12.
+ * A row holding one 7-column widget leaves a 5-column hole beside it, which
+ * reads as a rendering bug rather than a design. Stretching the lone widget
+ * costs nothing and removes every gap.
+ *
+ * Mutates the array it is given; called once per grid section.
+ */
+function fillRowGaps(widgets) {
+  let rowStart = 0;
+  let used = 0;
+
+  for (let i = 0; i < widgets.length; i++) {
+    // This widget does not fit on the current row, so a new row starts here.
+    if (used + widgets[i].cols > GRID_COLUMNS) {
+      if (i - rowStart === 1) widgets[rowStart].cols = GRID_COLUMNS;
+      rowStart = i;
+      used = 0;
+    }
+    used += widgets[i].cols;
+  }
+
+  // The last row never triggered the check above.
+  if (widgets.length - rowStart === 1) widgets[rowStart].cols = GRID_COLUMNS;
 }
 
 /* ------------------------------------------------------------------ */
@@ -476,6 +508,8 @@ export function buildLayout({
         });
       }
     }
+
+    if (section.kind === 'grid') fillRowGaps(visible);
 
     return { id: section.id, kind: section.kind, title: section.title, widgets: visible };
   }

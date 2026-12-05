@@ -182,6 +182,90 @@ check('a pin in one mode does not reorder another',
   otherMode.sections.find((section) => section.id === 'detail').widgets[0].id,
   'chart_method_comparison');
 
+/* No widget is ever left alone on a row with a gap beside it. */
+for (const query of Object.keys(shells)) {
+  const built = desktop(query);
+  for (const section of built.sections) {
+    if (section.kind !== 'grid') continue;
+    let used = 0;
+    let onRow = 0;
+    for (let i = 0; i < section.widgets.length; i++) {
+      const cols = section.widgets[i].cols;
+      if (used + cols > 12) {
+        ok('"' + query + '" leaves no gap beside a lone widget', onRow > 1 || used === 12);
+        used = 0;
+        onRow = 0;
+      }
+      used += cols;
+      onRow++;
+    }
+    ok('"' + query + '" fills its last row', onRow > 1 || used === 12);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+console.log('Entity extraction');
+/* ------------------------------------------------------------------ */
+
+const MERCHANTS = ['Zentra Retail', 'Nimbus Travel', 'Saffron Eats'];
+
+/** Shorthand: the filters extracted from a sentence. */
+function scopeOf(text) {
+  return detectIntent(text, MERCHANTS).filters;
+}
+
+check('method, region and range from one sentence',
+  scopeOf('failed UPI payments in West today'),
+  { method: 'UPI', region: 'West', range: 'today' });
+
+check('"credit card" resolves to the card method',
+  scopeOf('credit card problems').method, 'card');
+check('"net banking" resolves to netbanking',
+  scopeOf('net banking failures').method, 'netbanking');
+check('"timeout" resolves to the gateway_timeout reason',
+  scopeOf('why so many timeouts').reason, 'gateway_timeout');
+check('"this week" resolves to the 7 day range',
+  scopeOf('revenue for this week').range, '7d');
+check('a merchant name is matched from the data',
+  scopeOf('failures for Saffron Eats').merchant, 'Saffron Eats');
+
+ok('a whole word is required, so "discard" is not the card method',
+  scopeOf('discard these rows').method === undefined);
+ok('an empty request extracts nothing',
+  Object.keys(scopeOf('')).length === 0);
+
+// A comparison is about the methods, so a method there is the subject.
+ok('comparison mode does not filter to one method',
+  scopeOf('Compare UPI and card performance').method === undefined);
+
+/* ------------------------------------------------------------------ */
+console.log('Urgency as a separate axis');
+/* ------------------------------------------------------------------ */
+
+const urgentInvestigation = detectIntent('urgent: card declined in North', []);
+check('a priority word does not hijack a clear task',
+  urgentInvestigation.intent, 'investigate_failures');
+ok('...but the request is still marked urgent', urgentInvestigation.urgent);
+check('...and the scope is still applied',
+  urgentInvestigation.filters,
+  { method: 'card', region: 'North', reason: 'card_declined' });
+
+check('an emergency with no task opens the console',
+  detectIntent('everything is broken help', []).intent, 'urgent_incident');
+check('"system is down" opens the console',
+  detectIntent('system is down', []).intent, 'urgent_incident');
+check('"payments are down" opens the console',
+  detectIntent('payments are down', []).intent, 'urgent_incident');
+check('a system-state sentence still beats the investigation verb',
+  detectIntent('The payment gateway is down, investigate urgently', []).intent,
+  'urgent_incident');
+
+ok('urgency alone still raises density, not a new layout',
+  buildLayout({
+    intentResult: detectIntent('urgent: card declined in North', []),
+    screenWidth: 1440,
+  }).density === 'compact');
+
 /* ------------------------------------------------------------------ */
 console.log('CSV export');
 /* ------------------------------------------------------------------ */

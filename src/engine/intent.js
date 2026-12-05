@@ -18,7 +18,18 @@
  *      how far ahead the winner is from the runner-up (margin).
  *   5. If confidence is below the threshold, we do not guess - the UI asks the
  *      operator to choose between the two best candidates.
+ *
+ * URGENCY IS A SEPARATE AXIS
+ * Priority words ("urgent", "asap", "now") do not pick a layout. They raise the
+ * density of whichever layout the task words chose, so "urgent: UPI failures"
+ * stays an investigation and simply gets tighter. They only decide the layout
+ * when the sentence contains no task at all ("asap!!").
+ *
+ * The same sentence is also read by src/engine/entities.js, which pulls out the
+ * scope (method, region, reason, range, merchant) and applies it as filters.
  */
+
+import { extractEntities, normalize } from './entities.js';
 
 /* ------------------------------------------------------------------ */
 /* The five intents                                                   */
@@ -107,7 +118,7 @@ const INTENT_KEYWORDS = {
     ['root cause', 5],
     ['troubleshoot', 5],
     ['diagnos', 4],
-    ['fail', 3],
+    ['fail', 4],
     ['declin', 3],
     ['reject', 3],
     ['unsuccessful', 3],
@@ -145,6 +156,12 @@ const INTENT_KEYWORDS = {
     ['week', 1],
   ],
 
+  // NOTE: pure priority words ("urgent", "asap", "now") are deliberately NOT
+  // here. They live in URGENCY_KEYWORDS below and change the DENSITY of
+  // whatever layout is chosen. Only words that say a SYSTEM IS IN TROUBLE
+  // ("is down", "outage", "broken") are evidence for the incident console
+  // itself - otherwise "urgent: UPI failures" would open the console instead
+  // of the investigation the operator actually asked for.
   urgent_incident: [
     ['incident', 5],
     ['outage', 5],
@@ -153,7 +170,12 @@ const INTENT_KEYWORDS = {
     ['something is wrong', 5],
     ['something wrong', 4],
     ['gateway down', 5],
+    ['is down', 5],
+    ['are down', 5],
     ['not responding', 4],
+    ['not reachable', 4],
+    ['is broken', 4],
+    ['broken', 4],
     ['sev1', 5],
     ['on call', 3],
     ['firefight', 4],
@@ -161,10 +183,9 @@ const INTENT_KEYWORDS = {
     ['critical', 3],
     ['alert', 3],
     ['down', 3],
-    ['urgent', 3],
+    ['help', 2],
     ['breach', 2],
     ['gateway', 1],
-    ['right now', 3],
   ],
 
   compare_methods: [
@@ -177,9 +198,13 @@ const INTENT_KEYWORDS = {
     ['method', 3],
     ['channel', 3],
     ['benchmark', 3],
-    ['upi', 2],
-    ['netbanking', 2],
-    ['wallet', 2],
+    // Naming a channel is weak evidence of wanting a COMPARISON - it is much
+    // more often just the scope of another request ("failed UPI payments").
+    // Entity extraction now turns those words into a filter instead, so they
+    // only break ties here.
+    ['upi', 1],
+    ['netbanking', 1],
+    ['wallet', 1],
     ['card', 1],
     ['perform', 2],
     ['better', 2],
@@ -219,11 +244,6 @@ const URGENCY_KEYWORDS = [
   'breach',
 ];
 
-/** Each distinct urgency word adds this much to the urgent_incident score... */
-const URGENCY_BONUS_PER_WORD = 2;
-/** ...up to this ceiling, so a panicky sentence cannot drown out everything. */
-const URGENCY_BONUS_CAP = 4;
-
 /** Below this confidence, the UI asks instead of guessing. */
 export const CONFIDENCE_THRESHOLD = 55;
 
@@ -233,15 +253,6 @@ const FULL_EVIDENCE_SCORE = 6;
 /* ------------------------------------------------------------------ */
 /* Text helpers                                                       */
 /* ------------------------------------------------------------------ */
-
-/** Lower-case, strip punctuation, collapse spaces. */
-function normalize(text) {
-  return String(text || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 /**
  * Does this keyword appear in the text?
@@ -280,22 +291,21 @@ function keywordMatches(keyword, normalizedText, words) {
  *   source: string
  * }}
  */
-export function detectIntent(rawText) {
+export function detectIntent(rawText, merchants) {
   const text = normalize(rawText);
   const words = text.length ? text.split(' ') : [];
 
-  /* --- 1. Urgency ---------------------------------------------------- */
+  /* --- 1. Urgency, scored on its own axis ----------------------------- */
   const urgencyKeywords = [];
   for (const keyword of URGENCY_KEYWORDS) {
     if (keywordMatches(keyword, text, words)) urgencyKeywords.push(keyword);
   }
   const urgent = urgencyKeywords.length > 0;
-  const urgencyBonus = Math.min(
-    urgencyKeywords.length * URGENCY_BONUS_PER_WORD,
-    URGENCY_BONUS_CAP
-  );
 
-  /* --- 2. Score every intent ----------------------------------------- */
+  /* --- 2. Scope: which slice of the data is this about? --------------- */
+  const entities = extractEntities(rawText, merchants);
+
+  /* --- 3. Score every intent ----------------------------------------- */
   const scores = [];
   for (const intent of Object.keys(INTENT_KEYWORDS)) {
     let score = 0;
@@ -308,9 +318,11 @@ export function detectIntent(rawText) {
       }
     }
 
-    // Urgency pushes the incident console up, and nothing else.
-    if (intent === INTENTS.URGENT_INCIDENT && urgencyBonus > 0 && score > 0) {
-      score += urgencyBonus;
+    // Naming a failure reason ("card declined", "timeout") is strong evidence
+    // that the task is an investigation, whatever other words are present.
+    if (intent === INTENTS.INVESTIGATE_FAILURES && entities.filters.reason) {
+      score += 3;
+      matched.push('reason: ' + entities.filters.reason);
     }
 
     scores.push({ intent, score, matched });
@@ -320,8 +332,28 @@ export function detectIntent(rawText) {
   const winner = scores[0];
   const runnerUp = scores[1];
 
-  /* --- 3. Nothing matched -------------------------------------------- */
+  /* --- 4. Nothing matched -------------------------------------------- */
   if (!text || winner.score === 0) {
+    // An emergency with no task in it ("asap!!") is the one case where
+    // urgency alone decides the layout.
+    if (urgent) {
+      const strength = Math.min(1, urgencyKeywords.length / 2);
+      return {
+        query: rawText,
+        intent: INTENTS.URGENT_INCIDENT,
+        confidence: Math.round(100 * (0.6 * strength + 0.4)),
+        matchedKeywords: urgencyKeywords,
+        urgent: true,
+        urgencyKeywords,
+        entities,
+        filters: entities.filters,
+        needsClarification: false,
+        candidates: [INTENTS.URGENT_INCIDENT],
+        scores,
+        source: 'urgency',
+      };
+    }
+
     return {
       query: rawText || '',
       intent: INTENTS.OVERVIEW,
@@ -329,6 +361,8 @@ export function detectIntent(rawText) {
       matchedKeywords: [],
       urgent,
       urgencyKeywords,
+      entities,
+      filters: entities.filters,
       needsClarification: true,
       // No evidence at all, so we offer every mode rather than inventing two.
       candidates: Object.keys(INTENT_META),
@@ -337,7 +371,16 @@ export function detectIntent(rawText) {
     };
   }
 
-  /* --- 4. Confidence -------------------------------------------------- */
+  /* --- 5. Scope that would contradict the task ------------------------ */
+  // A comparison is ABOUT the payment methods, so a method named there is the
+  // subject, not a filter. Applying it would collapse a four-column board to
+  // one column and hide the comparison the operator asked for.
+  if (winner.intent === INTENTS.COMPARE_METHODS && entities.filters.method) {
+    delete entities.filters.method;
+    entities.matched = entities.matched.filter((item) => item.key !== 'method');
+  }
+
+  /* --- 6. Confidence -------------------------------------------------- */
   // strength: did we find enough evidence? 0 to 1.
   const strength = Math.min(1, winner.score / FULL_EVIDENCE_SCORE);
   // margin: how clearly does the winner beat the runner-up? 0 to 1.
@@ -353,6 +396,8 @@ export function detectIntent(rawText) {
     matchedKeywords: winner.matched,
     urgent,
     urgencyKeywords,
+    entities,
+    filters: entities.filters,
     needsClarification,
     candidates: [winner.intent, runnerUp.intent],
     scores,
@@ -372,6 +417,9 @@ export function intentFromChoice(intentId) {
     matchedKeywords: [],
     urgent: intentId === INTENTS.URGENT_INCIDENT,
     urgencyKeywords: [],
+    // A chip carries no scope, so the mode's own default filters apply.
+    entities: { filters: {}, matched: [] },
+    filters: {},
     needsClarification: false,
     candidates: [intentId],
     scores: [],
@@ -382,6 +430,13 @@ export function intentFromChoice(intentId) {
 /** A short sentence explaining the confidence number, for the Why panel. */
 export function describeConfidence(result) {
   if (result.source === 'choice') return 'Selected directly, so no guessing was needed.';
+  if (result.source === 'urgency') {
+    return (
+      'No task words were found, but ' +
+      result.urgencyKeywords.length +
+      ' urgency word(s) were, so the incident console was opened.'
+    );
+  }
   if (result.confidence === 0) return 'No known keywords were found in the request.';
 
   const winner = result.scores[0];

@@ -4,7 +4,7 @@
  * Run with:  npm run generate:data
  *
  * This script writes three files into src/data/:
- *   transactions.json  - 500 payment transactions across 7 days
+ *   transactions.json  - ~540 payment transactions across 7 days
  *   systemEvents.json  - 100 platform events across the same 7 days
  *   meta.json          - which calendar day the dataset treats as "today"
  *
@@ -141,6 +141,34 @@ const HOUR_WEIGHTS = [
   1, 1, 1, 1, 1, 2, 4, 7, 10, 13, 16, 17, 15, 14, 12, 12, 13, 15, 17, 18, 16, 12, 7, 3,
 ];
 
+/**
+ * How busy each day of the week is, relative to an ordinary weekday
+ * (index = JavaScript day number, 0 = Sunday).
+ *
+ * Real payment traffic is not flat: Saturday and Sunday are noticeably quieter
+ * and Friday is the busiest. Without this every bar in the 7-day chart came out
+ * the same height, which looked generated rather than observed.
+ */
+const WEEKDAY_VOLUME = [0.72, 1.0, 1.04, 1.02, 1.08, 1.14, 0.78];
+
+/** Transactions on an ordinary weekday, before the weekday and noise factors. */
+const BASE_PER_DAY = 72;
+
+/**
+ * How many transactions to generate for a day, with a little random noise so
+ * no two days are identical.
+ *
+ * Note: the weekday comes from the day the script RAN. src/utils/dataset.js
+ * later shifts every timestamp by whole days, so the shape stays but it may
+ * land on a different weekday - acceptable for a demo dataset.
+ */
+function volumeFor(daysAgo) {
+  const day = new Date(DATASET_TODAY);
+  day.setDate(day.getDate() - daysAgo);
+  const noise = 0.9 + rand() * 0.2; // +/- 10%
+  return Math.round(BASE_PER_DAY * WEEKDAY_VOLUME[day.getDay()] * noise);
+}
+
 /* ------------------------------------------------------------------ */
 /* Dates                                                              */
 /* ------------------------------------------------------------------ */
@@ -183,12 +211,14 @@ function incidentTimestamp() {
  * the payment method towards the channels that actually talk to the bank API.
  */
 function makeTransaction({ daysAgo, incident }) {
+  // The bank API sits behind UPI and netbanking, and the affected provider
+  // nodes serve the western region, so the incident is concentrated there.
   const method = incident
-    ? weightedPick({ UPI: 40, netbanking: 34, card: 20, wallet: 6 })
+    ? weightedPick({ UPI: 52, netbanking: 28, card: 16, wallet: 4 })
     : weightedPick(PAYMENT_METHOD_WEIGHTS);
 
   const region = incident
-    ? weightedPick({ West: 32, North: 26, South: 22, East: 11, Central: 9 })
+    ? weightedPick({ West: 46, North: 20, South: 18, East: 9, Central: 7 })
     : weightedPick(REGION_WEIGHTS);
 
   const [minAmount, maxAmount] = AMOUNT_RANGE[method];
@@ -226,18 +256,20 @@ function makeTransaction({ daysAgo, incident }) {
 function buildTransactions() {
   const rows = [];
 
-  // Days 6 down to 1: ordinary days, 65 transactions each.
+  // Days 6 down to 1: ordinary days, busier midweek than at the weekend.
   for (let daysAgo = 6; daysAgo >= 1; daysAgo--) {
-    for (let i = 0; i < 65; i++) {
+    const count = volumeFor(daysAgo);
+    for (let i = 0; i < count; i++) {
       rows.push(makeTransaction({ daysAgo, incident: false }));
     }
   }
 
-  // Today: 70 ordinary transactions plus 40 inside the incident window.
-  for (let i = 0; i < 70; i++) {
+  // Today: an ordinary day's worth, plus the incident window on top.
+  const todayCount = volumeFor(0);
+  for (let i = 0; i < todayCount; i++) {
     rows.push(makeTransaction({ daysAgo: 0, incident: false }));
   }
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 70; i++) {
     rows.push(makeTransaction({ daysAgo: 0, incident: true }));
   }
 

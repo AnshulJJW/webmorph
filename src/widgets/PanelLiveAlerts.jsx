@@ -3,7 +3,7 @@ import WidgetFrame from '../components/WidgetFrame';
 import Badge, { severityTone, severityRail } from '../components/ui/Badge';
 import EmptyState from '../components/ui/EmptyState';
 import { useDashboard } from '../hooks/useDashboard';
-import { eventsSince } from '../utils/metrics';
+import { openAlerts } from '../utils/metrics';
 import { formatRelativeTime, formatTime } from '../utils/format';
 
 /**
@@ -20,10 +20,8 @@ export default function PanelLiveAlerts({ id, variant = 'default', density }) {
   const { events } = useDashboard();
   const wide = variant === 'wide';
 
-  const alerts = useMemo(() => {
-    const recent = eventsSince(events, 24);
-    return recent.filter((event) => event.severity !== 'info');
-  }, [events]);
+  // Critical first, then newest - see openAlerts() in utils/metrics.js.
+  const alerts = useMemo(() => openAlerts(events, 24), [events]);
 
   const criticals = alerts.filter((event) => event.severity === 'critical').length;
 

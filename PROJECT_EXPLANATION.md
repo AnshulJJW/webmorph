@@ -78,7 +78,7 @@ opening a browser.
 
 **Why the "never imports React" rule matters.** Because `engine/` and `utils/`
 are plain functions over plain objects, `npm run check` can import them straight
-into Node and assert on their output — 51 assertions, no browser, no test
+into Node and assert on their output — 81 assertions, no browser, no test
 framework, no jsdom. That one rule is what makes the interesting logic testable.
 
 ---
@@ -94,7 +94,7 @@ same every time — which means the numbers in the walkthrough, the README and
 
 What it produces:
 
-- **500 transactions** over 7 days. Each has `id, timestamp, amount, status,
+- **552 transactions** over 7 days. Each has `id, timestamp, amount, status,
   failureReason, paymentMethod, region, merchant`.
 - **100 system events**. Each has `id, timestamp, eventType, severity,
   description, affectedService, relatedFailureReason`.
@@ -102,10 +102,11 @@ What it produces:
 ### The storyline
 
 The generator does something deliberate. For the six earlier days it makes
-ordinary traffic — roughly 65 transactions a day, failures spread evenly across
-the five reasons. For **today** it makes 70 ordinary transactions *plus* a
-window between **09:20 and 13:10** where the failure rate jumps to about 45%
-and most of those failures are `gateway_timeout`.
+ordinary traffic — 60 to 85 transactions a day depending on the weekday, with
+failures spread evenly across the five reasons. For **today** it makes an
+ordinary day's worth *plus* 70 transactions in a window between **09:20 and
+13:10** where the failure rate jumps to about 45%, most of those failures are
+`gateway_timeout`, and most of them land on UPI and netbanking in the West.
 
 Then it writes eight hand-authored system events in that same window, all
 mentioning **"Bank API latency"**, each tagged
@@ -468,7 +469,7 @@ half-finished investigation.
 
 ## Part 14 — The self-check (`scripts/selfcheck.js`)
 
-`npm run check` runs 51 assertions in plain Node with no test framework:
+`npm run check` runs 81 assertions in plain Node with no test framework:
 
 - each of the five example prompts detects the right intent
 - urgency words set `urgent` and promote the incident intent
@@ -505,7 +506,7 @@ desktop, 375px mobile, and in accessibility mode.
 > describing the interface — ordered widgets, sizes, sections, filters, shell.
 > React renders that structure. Because the decision is data and the engines
 > never import React, I can assert on them in plain Node — `npm run check` runs
-> 51 assertions.
+> 81 assertions.
 >
 > The five modes are structurally different, not the same grid with cards
 > hidden: the investigation mode is a four-step workspace, the incident mode

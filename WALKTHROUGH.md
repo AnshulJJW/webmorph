@@ -19,12 +19,45 @@ Press **Reset** in the header at any point to return to the overview.
 ## Start: the overview
 
 With no request typed, the app opens on a general operations view: five
-headline figures (₹19.68L revenue, 500 transactions, 81.6% success rate, 79
-failed, ₹4,823 average ticket), a volume trend, live alerts, failure
+headline figures (₹19.80L revenue, 552 transactions, 79.2% success rate, 91
+failed, ₹4,532 average ticket), a volume trend, live alerts, failure
 breakdowns by reason and region, and top merchants.
+
+Volume is **up 83% today** while revenue is **down 14%**. That gap is the whole
+story of this dataset, and the rest of the walkthrough is about finding it.
 
 This is the "show everyone the same grid" dashboard that the rest of the
 walkthrough moves away from.
+
+---
+
+## Type: `failed UPI payments in West today`
+
+Start here, because this one sentence does two jobs at once.
+
+**The task.** "failed" scores for the investigation, so the page becomes the
+four-step investigation workspace.
+
+**The scope.** `UPI`, `West` and `today` are not keywords about *what kind of
+screen* — they are about *which rows*. `src/engine/entities.js` pulls them out
+and they are applied as real filters: the method dropdown reads **UPI**, the
+region dropdown reads **West**, the range is **Today**, and the row counter
+drops from 552 to **21 of 552 transactions**.
+
+Under the command bar you will see three removable chips:
+
+> Applied from your request   `UPI ×`   `West ×`   `Today ×`
+
+Click **`West ×`**. The chip disappears, the region dropdown returns to *All
+regions*, and the page widens to 71 rows — immediately, with nothing re-typed.
+That matters: the app inferred something, it showed you exactly what it
+inferred, and it let you undo it.
+
+Open **Why this layout?** and the same three values are listed under *Filters
+applied from your request*, next to the keywords that chose the layout.
+
+*Code: `extractEntities()` in `src/engine/entities.js`,
+`src/components/AppliedScope.jsx` for the chips.*
 
 ---
 
@@ -40,12 +73,13 @@ switches to **Today**, because an investigation is about what is happening now.
 failures per reason, divides the previous six days by six for a baseline, and
 takes the reason with the biggest absolute increase:
 
-> Gateway timeout — **16 failures today against a baseline of 1.5 per day**
-> (10.7×), 53% of today's failures, ₹54,725 at risk, concentrated between
-> 09:34 and 13:10.
+> Gateway timeout — **25 failures today against a baseline of 1.5 per day**
+> (16.7×), 60% of today's failures, ₹56,299 at risk, concentrated between
+> 09:20 and 12:51.
 
 It then looks for platform events whose `relatedFailureReason` matches, and
-surfaces **Bank API latency** as the suspected cause, with 11 linked events.
+surfaces **Bank API latency** as the suspected cause, with 11 of 14 events
+linked to the flagged failure.
 That link is the whole point of the dataset: it is what connects *"payments
 are timing out"* to *"the bank API got slow"*.
 
@@ -77,9 +111,15 @@ current selection, built in the browser with a `Blob` — no server involved.
 the top, live alerts first, compact KPIs, root cause and timeline side by side.
 
 Worth noticing: that sentence contains the word *investigate*, but it does
-**not** open the investigation workspace. Urgency is scored on a separate axis
-from intent — "down" and "urgently" push the incident intent ahead and switch
-the layout to high density.
+**not** open the investigation workspace. The phrase **"is down"** describes the
+state of the system, so it is scored as incident evidence and outweighs the
+single investigation verb. *"urgently"* does something different again — it only
+switches the layout to high density.
+
+To see that those really are two separate axes, type
+**`urgent: card declined in North`**. The urgency badge appears and the page is
+compact, but it stays an **investigation**, scoped to card and North — because
+"urgent" says *how fast*, not *what*.
 
 The quick actions do real work. **Copy summary** puts a plain-text incident
 summary with the real figures on the clipboard, **Acknowledge** records a
@@ -96,13 +136,21 @@ knows a dark mode exists.*
 **What changes.** A comparison board: four columns with identical metrics in
 identical positions, so the eye reads straight across rather than hunting.
 
-| | UPI | Netbanking | Card | Wallet |
+| | Card | Wallet | Netbanking | UPI |
 |---|---|---|---|---|
-| Success rate | 84.0% | 80.9% | 79.2% | 77.1% |
+| Success rate | 84.1% | 81.1% | 79.8% | 75.9% |
+
+UPI is last, which is the incident showing through: the bank API sits behind
+UPI and netbanking, so those are the channels it dragged down.
 
 The columns are sorted best-first, so rank is already carried by position. What
 position cannot show is the size of the gap, so each column states its own
-distance from the leader — "3.1 points behind UPI".
+distance from the leader — "8.2 points behind Card".
+
+Note what the app did **not** do here. "UPI" and "card" are in the sentence,
+but a comparison is *about* the methods, so filtering to one of them would
+collapse the board to a single column. `src/engine/intent.js` drops the method
+filter in comparison mode — the row counter still reads 552 of 552.
 
 Below the board, the per-method trend is drawn as four small charts on a shared
 scale rather than four coloured lines in one chart. Each column is also a
@@ -149,6 +197,10 @@ layout other than the one on screen.
 - **Narrow the window** to phone width: single column, fewer widgets, no
   horizontal scrolling.
 - **Click a bar** in any failure chart to filter the whole page by it.
+- **Name a merchant**: `failures for Saffron Eats` sets the merchant filter from
+  the sentence, matched against the names actually in the data.
+- **Resize to 1024px**: the KPI row stays on one line and no widget is left
+  alone on a row with a gap beside it.
 
 ---
 
@@ -158,6 +210,6 @@ layout other than the one on screen.
 npm run check
 ```
 
-51 assertions over intent detection, the layout engine and the CSV builder, in
-plain Node with no test framework — `src/engine/` and `src/utils/` never import
+81 assertions over intent detection, entity extraction, the layout engine and
+the CSV builder, in plain Node with no test framework — `src/engine/` and `src/utils/` never import
 React, which is what makes that possible.

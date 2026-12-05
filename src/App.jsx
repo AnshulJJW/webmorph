@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import AppHeader from './components/AppHeader';
 import CommandBar from './components/CommandBar';
 import ClarifyPrompt from './components/ClarifyPrompt';
+import AppliedScope from './components/AppliedScope';
 import ModeHeader from './components/ModeHeader';
 import FilterBar from './components/FilterBar';
 import LayoutRenderer from './components/LayoutRenderer';
@@ -18,7 +19,7 @@ import useScreenWidth from './hooks/useScreenWidth';
 
 import { detectIntent, intentFromChoice, INTENTS, INTENT_META } from './engine/intent';
 import { buildLayout } from './engine/layout';
-import { transactions, systemEvents, datasetMeta } from './utils/dataset';
+import { getTransactions, getEvents, getMeta } from './data/dataSource';
 import {
   filterTransactions,
   detectRootCause,
@@ -84,6 +85,17 @@ export default function App() {
   }, []);
   const animate = !accessibility && !prefersReducedMotion;
 
+  // Escape closes the explain panel. Clicking the backdrop already does, and a
+  // panel you cannot dismiss from the keyboard is a trap for keyboard users.
+  useEffect(() => {
+    if (!explainOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setExplainOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [explainOpen]);
+
   /* --- 3. The layout ------------------------------------------------- */
 
   const layout = useMemo(
@@ -99,14 +111,35 @@ export default function App() {
   );
 
   // Each mode starts from its own sensible filters: an investigation opens on
-  // today, a sales report on the full week.
+  // today, a sales report on the full week. Anything the operator named in the
+  // sentence itself ("UPI", "in West") is applied on top and wins.
   useEffect(() => {
-    setFilters({ ...DEFAULT_FILTERS, ...(layout.defaults || {}) });
-    // Only when the MODE changes - not on every resize-driven rebuild.
+    setFilters({
+      ...DEFAULT_FILTERS,
+      ...(layout.defaults || {}),
+      ...(intentResult.filters || {}),
+    });
+    // Keyed on the REQUEST, not the mode: two different sentences can share a
+    // mode but ask for different slices. intentResult does not change on a
+    // resize, so this still does not fire when the window is dragged.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout.mode]);
+  }, [intentResult]);
 
   /* --- 4. The data --------------------------------------------------- */
+
+  // Asked for once, through the data source - swapping in a REST API is a
+  // change to src/data/dataSource.js and nothing here.
+  const transactions = getTransactions();
+  const systemEvents = getEvents();
+  const datasetMeta = getMeta();
+
+  // Merchant names come from the data, so the sentence parser can recognise
+  // one without a hardcoded list.
+  const merchantNames = useMemo(() => {
+    const names = new Set();
+    for (const row of transactions) names.add(row.merchant);
+    return [...names];
+  }, []);
 
   const rows = useMemo(() => filterTransactions(transactions, filters), [filters]);
   const summary = useMemo(() => summarize(rows), [rows]);
@@ -128,7 +161,7 @@ export default function App() {
 
   /** The operator typed a sentence. */
   const handleSubmit = (text) => {
-    const result = detectIntent(text);
+    const result = detectIntent(text, merchantNames);
     if (result.needsClarification) {
       // Keep the current screen and ask, rather than acting on a guess.
       setClarification(result);
@@ -223,6 +256,12 @@ export default function App() {
               activeIntent={layout.mode}
               lastQuery={intentResult.source === 'text' ? intentResult.query : null}
             />
+
+            <AppliedScope
+              matched={intentResult.entities ? intentResult.entities.matched : []}
+              filters={filters}
+              onClear={(key) => setFilter(key, key === 'range' ? DEFAULT_FILTERS.range : 'all')}
+            />
           </div>
 
           {clarification ? (
@@ -256,8 +295,8 @@ export default function App() {
           <footer className="border-t border-border pt-4 pb-2 flex items-center justify-between gap-3 flex-wrap">
             <p className="text-tiny text-ink-faint">
               {formatNumber(datasetMeta.transactionCount)} transactions and{' '}
-              {formatNumber(datasetMeta.eventCount)} system events, generated locally. No backend,
-              no API keys, no machine learning.
+              {formatNumber(datasetMeta.eventCount)} system events. Runs fully in the browser with
+              an explainable rule-based engine. No backend or API keys needed.
             </p>
             <p className="text-tiny text-ink-faint">
               {layout.visibleCount} of {layout.explain.totalWidgets} widgets on screen &middot;{' '}

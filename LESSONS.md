@@ -153,7 +153,8 @@ One transaction:
 }
 ```
 
-500 of those over 7 days, plus 100 system events.
+552 of those over 7 days, plus 100 system events. The count per day is not
+fixed: it follows the day of the week (weekends quieter) with a little noise.
 
 ### Why the randomness is seeded
 
@@ -204,7 +205,7 @@ If you understand those three lines, you understand `src/utils/metrics.js`.
 The JSON has fixed dates. Open the app a month later and "today" is empty. So at
 load, every timestamp is shifted by a **whole number of days** so the dataset's
 today lands on the real today. Whole days only, because that preserves the
-hour-of-day pattern exactly — which is what keeps the 09:34–13:10 incident
+hour-of-day pattern exactly — which is what keeps the 09:20–13:10 incident
 window intact.
 
 ### Self-test
@@ -695,13 +696,13 @@ system events for ones whose `relatedFailureReason` matches, and report them as
 the suspected cause.
 
 **Why absolute and not percentage?** Because percentages are unstable on small
-numbers — 1 to 3 is +200% and operationally irrelevant, while 1.5 to 16 is what
+numbers — 1 to 3 is +200% and operationally irrelevant, while 1.5 to 25 is what
 you care about. Ranking by absolute increase and *reporting* the multiplier
 gives the right ordering with the intuitive headline.
 
-On the bundled data it finds: gateway timeout, 16 today versus a 1.5/day
-baseline — about 10.7× — 53% of today's failures, ₹54,725 at risk, 09:34 to
-13:10, linked to "Bank API latency".
+On the bundled data it finds: gateway timeout, 25 today versus a 1.5/day
+baseline — about 16.7× — 60% of today's failures, ₹56,299 at risk, 09:20 to
+12:51, linked to "Bank API latency".
 
 **It is not statistically rigorous**, and you should say so if asked: a six-day
 mean, no variance, no seasonality, no significance test. What it is, is

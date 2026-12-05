@@ -44,11 +44,13 @@ export default function KpiTile({
   }
 
   // The hero size steps down on narrow screens - at full size it overflows
-  // its column on a phone and collides with the next statistic.
+  // its column and collides with the next statistic. The biggest step waits
+  // for xl (1280px): the KPI row holds five tiles, so even a 1024px window
+  // only gives each one about 180px.
   const valueClass = hero
     ? density === 'compact'
       ? 'text-metric-md sm:text-metric-lg'
-      : 'text-metric-md sm:text-metric-lg md:text-metric-xl'
+      : 'text-metric-md sm:text-metric-lg xl:text-metric-xl'
     : density === 'compact'
       ? 'text-metric-sm'
       : 'text-metric-md';

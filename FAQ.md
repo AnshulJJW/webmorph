@@ -172,7 +172,7 @@ It returns a plain data structure. It renders nothing.
 **16. Why does the engine return data instead of JSX?**
 
 Three concrete benefits. It can be asserted on in plain Node, because it never
-imports React — that is what `npm run check` does, 51 assertions with no test
+imports React — that is what `npm run check` does, 81 assertions with no test
 framework and no browser. It can be displayed, which is what the
 "Why this layout?" panel is — a readout of the same object the renderer
 consumed, so the explanation cannot drift from the screen. And it keeps the
@@ -245,7 +245,7 @@ button beside each, so nothing can be hidden and forgotten.
 
 **23. Where does the data come from, and is the storyline hardcoded?**
 
-`scripts/generateData.js` writes 500 transactions over 7 days and 100 system
+`scripts/generateData.js` writes 552 transactions over 7 days and 100 system
 events into `src/data/`. It uses a seeded PRNG so the numbers are identical on
 every machine. The generator deliberately creates an anomaly — a window today
 between 09:20 and 13:10 where the failure rate roughly triples and the failures
@@ -261,9 +261,9 @@ panel would report the new one.
 
 **24. So what does it actually find?**
 
-Gateway timeout: 16 occurrences today against a baseline of about 1.5 a day —
-roughly 10.7× — making up 53% of today's failures, ₹54,725 of value at risk,
-first seen 09:34 and most recent 13:10, with "Bank API latency" as the linked
+Gateway timeout: 25 occurrences today against a baseline of about 1.5 a day —
+roughly 16.7× — making up 60% of today's failures, ₹56,299 of value at risk,
+concentrated between 09:20 and 12:51, with "Bank API latency" as the linked
 platform event. Every one of those figures is computed at render time from the
 same array the tables and charts read.
 
@@ -295,7 +295,7 @@ count.
 `src/utils/dataset.js` re-bases every timestamp by a **whole number of days** at
 load, using `meta.datasetToday`, so the dataset's "today" always lands on the
 real today. Shifting only by whole days preserves the hour-of-day structure
-exactly, which is what keeps the 09:34–13:10 incident window intact. Rows that
+exactly, which is what keeps the 09:20–13:10 incident window intact. Rows that
 would land in the future are clamped.
 
 ---
@@ -328,7 +328,7 @@ Yes, a change to the context re-renders the widget tree. For 17 widgets over 500
 rows that is imperceptible, and I measured by using it rather than assuming. The
 expensive work is memoised where it matters: `buildLayout`, the filtered rows,
 the summary and the root cause are all `useMemo` with explicit dependency
-arrays, so filtering 500 rows does not rerun on an unrelated state change. If
+arrays, so filtering 552 rows does not rerun on an unrelated state change. If
 the dataset were 500,000 rows the filtering would move off the main thread or
 into a pre-aggregated structure — that is the honest scaling answer.
 
@@ -431,7 +431,7 @@ the overview, not drop you into yesterday's half-finished investigation.
 
 **41. What did you actually test?**
 
-`npm run check` runs 51 assertions in plain Node — the five example prompts, the
+`npm run check` runs 81 assertions in plain Node — the five example prompts, the
 urgency bonus and its cap, the ambiguity threshold and the two offered choices,
 nonsense input offering all five, the correct shell and kind per intent, the four
 investigation steps in order, mobile forcing 12 columns and lowering caps,
@@ -444,7 +444,7 @@ investigation steps, the clarification path, 375px mobile, accessibility mode,
 CSV download, pin/hide/restore, and per-intent preference isolation. `npm run
 build` completes with no errors and no console errors at runtime.
 
-**42. Why 51 assertions in a script instead of Jest or Vitest?**
+**42. Why 81 assertions in a script instead of Jest or Vitest?**
 
 Because the logic worth testing is pure functions over plain objects, and the
 "never import React" rule means Node can import them directly. A test framework
