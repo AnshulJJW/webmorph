@@ -51,8 +51,12 @@ export default function FilterNotice() {
         <Icon name="info" size={15} />
       </span>
       <p className="text-small text-ink">
-        Only {rows.length}{' '}
-        {rows.length === 1 ? 'transaction matches' : 'transactions match'} these filters.
+        {/* "Only 0 transactions" is not how a person says it. */}
+        {rows.length === 0
+          ? 'No transactions match these filters.'
+          : `Only ${rows.length} ` +
+            (rows.length === 1 ? 'transaction matches' : 'transactions match') +
+            ' these filters.'}{' '}
         Remove a filter to see more.
       </p>
 
