@@ -153,7 +153,7 @@ One transaction:
 }
 ```
 
-552 of those over 7 days, plus 100 system events. The count per day is not
+556 of those over 7 days, plus 100 system events. The count per day is not
 fixed: it follows the day of the week (weekends quieter) with a little noise.
 
 ### Why the randomness is seeded
@@ -179,10 +179,10 @@ gives the *same* "random" data every time — reproducible by construction.
 
 ### The story planted in the data
 
-Six normal days. Then **today**: 70 normal transactions plus a window between
-**09:20 and 13:10** where the failure rate jumps to about 45% and most of the
-failures are `gateway_timeout`. Eight system events in that window are titled
-**"Bank API latency"** and tagged `relatedFailureReason: 'gateway_timeout'`.
+Six normal days. Then **today**: 56 ordinary transactions plus 70 more in a
+window between **09:20 and 13:10** where the failure rate jumps and most of the
+failures are `gateway_timeout`. Eight system events in that window tell the
+**bank API latency** story, tagged `relatedFailureReason: 'gateway_timeout'`.
 
 **Nothing in the UI hardcodes this.** `detectRootCause()` discovers it by
 comparing today against the previous six days (Lesson 9).
@@ -696,13 +696,13 @@ system events for ones whose `relatedFailureReason` matches, and report them as
 the suspected cause.
 
 **Why absolute and not percentage?** Because percentages are unstable on small
-numbers — 1 to 3 is +200% and operationally irrelevant, while 1.5 to 25 is what
+numbers — 1 to 3 is +200% and operationally irrelevant, while 1.2 to 27 is what
 you care about. Ranking by absolute increase and *reporting* the multiplier
 gives the right ordering with the intuitive headline.
 
-On the bundled data it finds: gateway timeout, 25 today versus a 1.5/day
-baseline — about 16.7× — 60% of today's failures, ₹56,299 at risk, 09:20 to
-12:51, linked to "Bank API latency".
+On the bundled data it finds: gateway timeout, 27 today versus a 1.2/day
+baseline — about 23.1× — 71% of today's failures, ₹53,449 at risk, 09:23 to
+13:05, linked to "Bank API latency spike (p95 > 6s)".
 
 **It is not statistically rigorous**, and you should say so if asked: a six-day
 mean, no variance, no seasonality, no significance test. What it is, is
@@ -775,7 +775,7 @@ renders it with its resolved `cols` and the mode's `density`.
 
 **6. Data.** Each widget calls `useDashboard()` and reads the already-filtered
 rows. `PanelRootCause` calls `detectRootCause` and reports gateway timeout,
-16 today versus 1.5 baseline, with "Bank API latency" linked.
+27 today versus a 1.2 baseline, with "Bank API latency spike (p95 > 6s)" linked.
 
 **7. Animation.** Widgets that exist in both the old and the new layout share a
 `layoutId`, so Framer Motion slides them to their new positions. Widgets that

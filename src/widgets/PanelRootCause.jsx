@@ -68,9 +68,17 @@ export default function PanelRootCause({ id, variant = 'default', density }) {
         <div>
           <span className="text-lead font-semibold text-ink">{reasonLabel(cause.reason)}</span>
           <p className="text-small text-ink-muted mt-1.5">
-            {formatNumber(cause.todayCount)} failures today against a baseline of{' '}
+            {formatNumber(cause.todayCount)}{' '}
+            {cause.todayCount === 1 ? 'failure' : 'failures'} today against a baseline of{' '}
             {cause.baselinePerDay.toFixed(1)} per day
-            {cause.windowStartMs ? (
+            {/* One failure has no window, so say "at 15:01" rather than
+                "between 15:01 and 15:01". */}
+            {cause.windowStartMs && cause.windowStartMs === cause.windowEndMs ? (
+              <>
+                , at{' '}
+                <span className="font-medium text-ink">{formatTime(cause.windowStartMs)}</span>
+              </>
+            ) : cause.windowStartMs ? (
               <>
                 , concentrated between{' '}
                 <span className="font-medium text-ink">{formatTime(cause.windowStartMs)}</span> and{' '}

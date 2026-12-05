@@ -19,12 +19,13 @@ Press **Reset** in the header at any point to return to the overview.
 ## Start: the overview
 
 With no request typed, the app opens on a general operations view: five
-headline figures (₹19.80L revenue, 552 transactions, 79.2% success rate, 91
-failed, ₹4,532 average ticket), a volume trend, live alerts, failure
+headline figures (₹10.99L revenue, 556 transactions, 80.6% success rate, 85
+failed, ₹2,453 average ticket), a volume trend, live alerts, failure
 breakdowns by reason and region, and top merchants.
 
-Volume is **up 83% today** while revenue is **down 14%**. That gap is the whole
-story of this dataset, and the rest of the walkthrough is about finding it.
+Volume is **up 75.8% today** while revenue is only **up 29.1%** and the success
+rate is **down 23.1 points**. That gap is the whole story of this dataset, and
+the rest of the walkthrough is about finding it.
 
 This is the "show everyone the same grid" dashboard that the rest of the
 walkthrough moves away from.
@@ -42,14 +43,14 @@ four-step investigation workspace.
 screen* — they are about *which rows*. `src/engine/entities.js` pulls them out
 and they are applied as real filters: the method dropdown reads **UPI**, the
 region dropdown reads **West**, the range is **Today**, and the row counter
-drops from 552 to **21 of 552 transactions**.
+drops from 556 to **27 of 556 transactions**.
 
 Under the command bar you will see three removable chips:
 
 > Applied from your request   `UPI ×`   `West ×`   `Today ×`
 
 Click **`West ×`**. The chip disappears, the region dropdown returns to *All
-regions*, and the page widens to 71 rows — immediately, with nothing re-typed.
+regions*, and the page widens to 65 rows — immediately, with nothing re-typed.
 That matters: the app inferred something, it showed you exactly what it
 inferred, and it let you undo it.
 
@@ -73,13 +74,13 @@ switches to **Today**, because an investigation is about what is happening now.
 failures per reason, divides the previous six days by six for a baseline, and
 takes the reason with the biggest absolute increase:
 
-> Gateway timeout — **25 failures today against a baseline of 1.5 per day**
-> (16.7×), 60% of today's failures, ₹56,299 at risk, concentrated between
-> 09:20 and 12:51.
+> Gateway timeout — **27 failures today against a baseline of 1.2 per day**
+> (23.1×), 71% of today's failures, ₹53,449 at risk, concentrated between
+> 09:23 and 13:05.
 
 It then looks for platform events whose `relatedFailureReason` matches, and
-surfaces **Bank API latency** as the suspected cause, with 11 of 14 events
-linked to the flagged failure.
+surfaces **Bank API latency spike (p95 > 6s)** as the suspected cause, with 10
+linked events behind it.
 That link is the whole point of the dataset: it is what connects *"payments
 are timing out"* to *"the bank API got slow"*.
 
@@ -138,19 +139,19 @@ identical positions, so the eye reads straight across rather than hunting.
 
 | | Card | Wallet | Netbanking | UPI |
 |---|---|---|---|---|
-| Success rate | 84.1% | 81.1% | 79.8% | 75.9% |
+| Success rate | 87.0% | 84.1% | 78.4% | 76.1% |
 
 UPI is last, which is the incident showing through: the bank API sits behind
 UPI and netbanking, so those are the channels it dragged down.
 
 The columns are sorted best-first, so rank is already carried by position. What
 position cannot show is the size of the gap, so each column states its own
-distance from the leader — "8.2 points behind Card".
+distance from the leader — "10.9 points behind Card".
 
 Note what the app did **not** do here. "UPI" and "card" are in the sentence,
 but a comparison is *about* the methods, so filtering to one of them would
 collapse the board to a single column. `src/engine/intent.js` drops the method
-filter in comparison mode — the row counter still reads 552 of 552.
+filter in comparison mode — the row counter still reads 556 of 556.
 
 Below the board, the per-method trend is drawn as four small charts on a shared
 scale rather than four coloured lines in one chart. Each column is also a

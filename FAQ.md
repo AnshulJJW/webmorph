@@ -245,12 +245,13 @@ button beside each, so nothing can be hidden and forgotten.
 
 **23. Where does the data come from, and is the storyline hardcoded?**
 
-`scripts/generateData.js` writes 552 transactions over 7 days and 100 system
+`scripts/generateData.js` writes 556 transactions over 7 days and 100 system
 events into `src/data/`. It uses a seeded PRNG so the numbers are identical on
 every machine. The generator deliberately creates an anomaly — a window today
 between 09:20 and 13:10 where the failure rate roughly triples and the failures
-are mostly `gateway_timeout` — plus eight system events in that window titled
-"Bank API latency", tagged `relatedFailureReason: 'gateway_timeout'`.
+are mostly `gateway_timeout` — plus eight hand-written system events in that
+window tracking a bank API latency incident, each tagged
+`relatedFailureReason: 'gateway_timeout'`.
 
 The **storyline is in the data; the finding is not hardcoded in the UI**.
 `detectRootCause()` in `src/utils/metrics.js` compares each failure reason's
@@ -261,10 +262,10 @@ panel would report the new one.
 
 **24. So what does it actually find?**
 
-Gateway timeout: 25 occurrences today against a baseline of about 1.5 a day —
-roughly 16.7× — making up 60% of today's failures, ₹56,299 of value at risk,
-concentrated between 09:20 and 12:51, with "Bank API latency" as the linked
-platform event. Every one of those figures is computed at render time from the
+Gateway timeout: 27 occurrences today against a baseline of about 1.2 a day —
+roughly 23.1× — making up 71% of today's failures, ₹53,449 of value at risk,
+concentrated between 09:23 and 13:05, with "Bank API latency spike (p95 > 6s)"
+as the linked platform event. Every one of those figures is computed at render time from the
 same array the tables and charts read.
 
 **25. Why absolute increase and not percentage increase?**
@@ -328,7 +329,7 @@ Yes, a change to the context re-renders the widget tree. For 17 widgets over 500
 rows that is imperceptible, and I measured by using it rather than assuming. The
 expensive work is memoised where it matters: `buildLayout`, the filtered rows,
 the summary and the root cause are all `useMemo` with explicit dependency
-arrays, so filtering 552 rows does not rerun on an unrelated state change. If
+arrays, so filtering 556 rows does not rerun on an unrelated state change. If
 the dataset were 500,000 rows the filtering would move off the main thread or
 into a pre-aggregated structure — that is the honest scaling answer.
 

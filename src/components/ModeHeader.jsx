@@ -80,7 +80,13 @@ function InvestigationHeader({ layout, rootCause }) {
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-lead font-semibold text-ink">{layout.title}</h1>
-          {rootCause.found ? <Badge tone="danger">{reasonLabel(rootCause.reason)}</Badge> : null}
+          {/* With a reason filter the badge names the operator's choice; with
+              none it names whatever the engine found to be worst today. */}
+          {rootCause.found ? (
+            <Badge tone="danger">
+              {(rootCause.focused ? '' : 'Top issue: ') + reasonLabel(rootCause.reason)}
+            </Badge>
+          ) : null}
         </div>
         <p className="text-small text-ink-muted mt-0.5">{layout.subtitle}</p>
       </div>

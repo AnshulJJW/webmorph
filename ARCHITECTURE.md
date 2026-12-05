@@ -88,7 +88,7 @@ Node, with no browser and no test framework.
 
 | File | Contents |
 | --- | --- |
-| `transactions.json` | 552 payments over 7 days: `id, timestamp, amount, status, failureReason, paymentMethod, region, merchant` |
+| `transactions.json` | 556 payments over 7 days: `id, timestamp, amount, status, failureReason, paymentMethod, region, merchant` |
 | `systemEvents.json` | 100 platform events: `id, timestamp, eventType, severity, title, description, affectedService, relatedFailureReason` |
 | `meta.json` | The day the data was generated for, currency, counts, incident window |
 

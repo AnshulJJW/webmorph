@@ -7,6 +7,7 @@ import ClarifyPrompt from './components/ClarifyPrompt';
 import AppliedScope from './components/AppliedScope';
 import ModeHeader from './components/ModeHeader';
 import FilterBar from './components/FilterBar';
+import FilterNotice from './components/FilterNotice';
 import LayoutRenderer from './components/LayoutRenderer';
 import InvestigationStepper from './components/InvestigationStepper';
 import ExplainPanel from './components/ExplainPanel';
@@ -144,9 +145,21 @@ export default function App() {
   const rows = useMemo(() => filterTransactions(transactions, filters), [filters]);
   const summary = useMemo(() => summarize(rows), [rows]);
 
+  // The same slice WITHOUT the failure-reason filter. Filtering to one reason
+  // leaves only failed rows, so a success rate computed on `rows` would always
+  // read 0%. The success rate is asked of this set instead.
+  const rowsAllReasons = useMemo(
+    () => filterTransactions(transactions, { ...filters, reason: 'all' }),
+    [filters]
+  );
+
   // Root cause runs on the UNFILTERED week: a baseline that moved with the
-  // filters would not be a baseline.
-  const rootCause = useMemo(() => detectRootCause(transactions, systemEvents), []);
+  // filters would not be a baseline. The reason filter only chooses WHICH
+  // failure is reported on, never what it is compared against.
+  const rootCause = useMemo(
+    () => detectRootCause(transactions, systemEvents, filters.reason === 'all' ? null : filters.reason),
+    [filters.reason]
+  );
 
   /* --- 5. Handlers --------------------------------------------------- */
 
@@ -202,6 +215,7 @@ export default function App() {
   const dashboard = {
     // data
     rows,
+    rowsAllReasons,
     allTransactions: transactions,
     events: systemEvents,
     summary,
@@ -275,6 +289,8 @@ export default function App() {
           <ModeHeader />
 
           <FilterBar />
+
+          <FilterNotice />
 
           {showFeedback ? (
             <FeedbackBar

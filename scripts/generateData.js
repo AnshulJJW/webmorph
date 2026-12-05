@@ -125,12 +125,20 @@ const INCIDENT_REASON_WEIGHTS = {
   fraud_check: 2,
 };
 
-/** Typical ticket size depends on how people pay. */
+/**
+ * Typical ticket size depends on how people pay.
+ *
+ * The upper bounds are deliberately not enormous. With a long tail, one
+ * ₹60,000 netbanking payment moves a single day's average ticket by hundreds
+ * of rupees, so the KPI swung between days for no reason anyone could explain.
+ * A tighter range keeps the average stable enough that a real change in it
+ * means something.
+ */
 const AMOUNT_RANGE = {
-  UPI: [40, 4000],
-  card: [250, 18000],
-  netbanking: [900, 65000],
-  wallet: [25, 1800],
+  UPI: [40, 3200],
+  card: [250, 11000],
+  netbanking: [900, 26000],
+  wallet: [25, 1500],
 };
 
 /**
@@ -214,7 +222,7 @@ function makeTransaction({ daysAgo, incident }) {
   // The bank API sits behind UPI and netbanking, and the affected provider
   // nodes serve the western region, so the incident is concentrated there.
   const method = incident
-    ? weightedPick({ UPI: 52, netbanking: 28, card: 16, wallet: 4 })
+    ? weightedPick({ UPI: 58, netbanking: 20, card: 18, wallet: 4 })
     : weightedPick(PAYMENT_METHOD_WEIGHTS);
 
   const region = incident
@@ -222,9 +230,11 @@ function makeTransaction({ daysAgo, incident }) {
     : weightedPick(REGION_WEIGHTS);
 
   const [minAmount, maxAmount] = AMOUNT_RANGE[method];
-  // Skew towards smaller amounts: squaring a 0-1 number pushes it down.
-  const skew = rand() * rand();
-  const amount = Math.round((minAmount + skew * (maxAmount - minAmount)) * 100) / 100;
+  // Log-uniform: real payment amounts spread across orders of magnitude, not
+  // evenly across a range. It also keeps a day's AVERAGE ticket stable - a
+  // long linear tail let one big payment swing a whole day's KPI.
+  const amount =
+    Math.round(minAmount * Math.pow(maxAmount / minAmount, rand()) * 100) / 100;
 
   // Decide the outcome.
   const roll = rand();
@@ -351,13 +361,13 @@ function makeRoutineEvent(daysAgo) {
  */
 function buildIncidentEvents() {
   const raw = [
-    [9, 14, 'latency_spike', 'warning', 'Bank API latency', 'bank-api-connector', 'gateway_timeout',
+    [9, 14, 'latency_spike', 'warning', 'Bank API latency rising', 'bank-api-connector', 'gateway_timeout',
       'Upstream bank API p95 latency rose from 480ms to 2.9s across HDFC and ICICI endpoints.'],
-    [9, 28, 'latency_spike', 'critical', 'Bank API latency', 'bank-api-connector', 'gateway_timeout',
+    [9, 28, 'latency_spike', 'critical', 'Bank API latency spike (p95 > 6s)', 'bank-api-connector', 'gateway_timeout',
       'p95 latency exceeded 6s. Gateway requests are queueing and starting to hit the 8s timeout.'],
     [9, 36, 'rate_limit', 'warning', 'Connection pool saturated', 'payment-gateway', 'gateway_timeout',
       'Connection pool to bank-api-connector saturated at 200/200; new requests waiting for a slot.'],
-    [10, 5, 'latency_spike', 'critical', 'Bank API latency', 'bank-api-connector', 'gateway_timeout',
+    [10, 5, 'latency_spike', 'critical', 'Bank API latency sustained (35 min)', 'bank-api-connector', 'gateway_timeout',
       'Latency sustained above 6s for 35 minutes. Timeout threshold breached on the majority of netbanking attempts.'],
     [10, 42, 'network_error', 'warning', 'Retries saturating gateway', 'payment-gateway', 'gateway_timeout',
       'Client retries tripled request volume on the bank route, amplifying the queue.'],

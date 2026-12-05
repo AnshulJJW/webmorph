@@ -382,7 +382,7 @@ export function topMerchants(rows, limit = 8) {
  * Nothing here is hardcoded to "gateway_timeout" or "Bank API latency". If the
  * dataset changed, this function would point at whatever was actually spiking.
  */
-export function detectRootCause(allTransactions, allEvents) {
+export function detectRootCause(allTransactions, allEvents, focusReason) {
   const todayFailures = [];
   const earlierFailures = [];
 
@@ -409,9 +409,19 @@ export function detectRootCause(allTransactions, allEvents) {
   // Biggest absolute increase wins. Absolute, not relative, because going from
   // 1 failure to 3 is a 3x jump but is not worth waking anybody up for.
   const ranked = [...comparison].sort((a, b) => b.delta - a.delta);
-  const anomaly = ranked[0];
 
-  if (!anomaly || anomaly.delta <= 0 || anomaly.todayCount === 0) {
+  // A reason filter means the operator has already said which failure they
+  // care about, so report on THAT one even if it is not the worst. The
+  // baseline is still the unfiltered week - that is what makes it a baseline.
+  const anomaly = focusReason
+    ? comparison.find((entry) => entry.reason === focusReason)
+    : ranked[0];
+
+  if (!anomaly || anomaly.todayCount === 0) {
+    return { found: false, comparison: ranked };
+  }
+  // Without a filter there is nothing to report unless something is actually up.
+  if (!focusReason && anomaly.delta <= 0) {
     return { found: false, comparison: ranked };
   }
 
@@ -434,6 +444,8 @@ export function detectRootCause(allTransactions, allEvents) {
 
   return {
     found: true,
+    // True when the operator chose this reason, rather than the engine.
+    focused: Boolean(focusReason),
     reason: anomaly.reason,
     label: anomaly.label,
     todayCount: anomaly.todayCount,

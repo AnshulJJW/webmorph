@@ -94,7 +94,7 @@ same every time — which means the numbers in the walkthrough, the README and
 
 What it produces:
 
-- **552 transactions** over 7 days. Each has `id, timestamp, amount, status,
+- **556 transactions** over 7 days. Each has `id, timestamp, amount, status,
   failureReason, paymentMethod, region, merchant`.
 - **100 system events**. Each has `id, timestamp, eventType, severity,
   description, affectedService, relatedFailureReason`.
@@ -102,14 +102,14 @@ What it produces:
 ### The storyline
 
 The generator does something deliberate. For the six earlier days it makes
-ordinary traffic — 60 to 85 transactions a day depending on the weekday, with
+ordinary traffic — about 55 to 85 transactions a day depending on the weekday, with
 failures spread evenly across the five reasons. For **today** it makes an
 ordinary day's worth *plus* 70 transactions in a window between **09:20 and
 13:10** where the failure rate jumps to about 45%, most of those failures are
 `gateway_timeout`, and most of them land on UPI and netbanking in the West.
 
-Then it writes eight hand-authored system events in that same window, all
-mentioning **"Bank API latency"**, each tagged
+Then it writes eight hand-authored system events in that same window telling the
+**bank API latency** story end to end, each tagged
 `relatedFailureReason: "gateway_timeout"`.
 
 Nothing in the UI hardcodes that story. `detectRootCause()` in

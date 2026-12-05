@@ -10,17 +10,24 @@ import { formatPercent } from '../utils/format';
  * percentage - "+2.1 pts" is unambiguous, "+2.4%" would not be.
  */
 export default function KpiSuccessRate({ id, density }) {
-  const { rows } = useDashboard();
+  const { rows, rowsAllReasons, filters } = useDashboard();
 
-  const stats = useMemo(() => summarize(rows), [rows]);
-  const trend = useMemo(() => todayVsBaseline(rows), [rows]);
+  // Filtering to one failure reason leaves nothing but failures, so a success
+  // rate over those rows is always 0% - true, and useless. Answer the question
+  // the operator meant: of everything in this method/region/period, how much
+  // succeeded?
+  const byReason = filters.reason !== 'all';
+  const scope = byReason ? rowsAllReasons : rows;
+
+  const stats = useMemo(() => summarize(scope), [scope]);
+  const trend = useMemo(() => todayVsBaseline(scope), [scope]);
   const hasBaseline = trend.baseline.count > 0;
   const points = trend.change.successRatePoints;
 
   return (
     <KpiTile
       id={id}
-      label="Success rate"
+      label={byReason ? 'Success rate (all reasons)' : 'Success rate'}
       value={formatPercent(stats.successRate)}
       delta={hasBaseline ? points : null}
       deltaText={hasBaseline ? (points > 0 ? '+' : '') + points.toFixed(1) + ' pts' : null}
