@@ -5,7 +5,7 @@ you are trying to do**. You type what you want in plain English, and the screen
 reorganises itself into a workspace suited to that task — different widgets, a
 different structure, a different density, and in one case a different theme.
 
-Problem statement: **SNH-WD-02 — Interfaces That Reconfigure Around User Intent**
+Problem statement: **Interfaces That Reconfigure Around User Intent**
 
 **Live demo:** https://webmorph-red.vercel.app
 
