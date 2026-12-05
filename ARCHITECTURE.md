@@ -63,13 +63,15 @@ else knows about anything else.
 ```
 webmorph/
 ├── index.html                 the single HTML page Vite serves
+├── api/
+│   └── data.js                GET /api/data - the one serverless function
 ├── scripts/
 │   ├── generateData.js        writes the mock dataset (run once, committed)
 │   └── selfcheck.js           81 assertions over the pure logic
 └── src/
-    ├── main.jsx               mounts <App/> into #root
+    ├── main.jsx               fetches the data, then mounts <App/> into #root
     ├── App.jsx                state + wiring; no detection or layout maths
-    ├── data/                  the generated JSON + dataSource.js, the data seam
+    ├── data/                  remote.js + dataSource.js (the seam) + the JSON
     ├── engine/                decisions, as plain data (no React)
     ├── utils/                 pure functions (no React)
     ├── hooks/                 reusable React state helpers
@@ -98,15 +100,30 @@ bank API got slow"*.
 
 ---
 
-## `src/data/dataSource.js` — the seam
+## How the data gets in
 
-The one module that knows where data comes from. `App.jsx` calls
-`getTransactions()`, `getEvents()` and `getMeta()`; the widgets read whatever
-lands in context. Putting a REST API behind the dashboard is a change to this
-file plus loading state in `App.jsx` — see the Scalability section of
-[README.md](README.md). `getAlerts()` is the open-alert list (critical and
-warning, last 24 hours, worst first), shared with the live alerts widget through
-`openAlerts()` in `utils/metrics.js`.
+Three files, in the order they run:
+
+| File | Job |
+| --- | --- |
+| `api/data.js` | The serverless function. Reads the three JSON files at cold start and returns `{ transactions, systemEvents, meta }`. |
+| `src/data/remote.js` | Fetches `/api/data` once, with a 2.5s timeout and a shape check. On any failure it keeps the bundled copy instead. Exposes `remotePayload()` and `dataOrigin()`. |
+| `src/data/dataSource.js` | The seam. `getTransactions()`, `getEvents()`, `getMeta()`, `getAlerts()`, `getDataOrigin()`. |
+
+**The ordering is the whole trick.** `src/main.jsx` awaits the fetch and only
+then imports `App` - dynamically, on purpose. `utils/dataset.js` reads the
+payload once at module scope, so importing `App` any earlier would lock in the
+bundled copy before the answer arrived. Because the question is settled before
+the first render, every module below `main.jsx` stays synchronous: no loading
+state, no async widgets, no spinner.
+
+Going further - letting the server filter and page rather than handing over the
+whole window - is a change to `dataSource.js` plus loading state in `App.jsx`.
+See the Scalability section of [README.md](README.md).
+
+`getAlerts()` is the open-alert list (critical and warning, last 24 hours, worst
+first), shared with the live alerts widget through `openAlerts()` in
+`utils/metrics.js`.
 
 ---
 

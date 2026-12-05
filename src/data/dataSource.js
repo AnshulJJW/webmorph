@@ -1,13 +1,20 @@
 /**
  * DATA SOURCE - the one place the app asks for data.
  *
- * Today the answer is a bundled JSON file. Nothing else in the app knows that:
- * App.jsx calls getTransactions() and getEvents(), and the widgets read what
- * they are handed through context. That is deliberate, because it is the only
- * change needed to put a real backend behind this dashboard.
+ * The rows come from GET /api/data, a serverless function in /api that reads
+ * the generated dataset and returns it as one payload. If that call fails,
+ * the copy bundled at build time is used instead. src/data/remote.js does
+ * the fetching and the choosing; src/utils/dataset.js re-bases whichever one
+ * it got. Nothing past this file knows or cares which it was.
  *
- * SWAPPING IN A REST API
- * The three getters below become async and fetch instead of importing:
+ * The getters are synchronous because the fetch happens once, in main.jsx,
+ * before React renders - so there is no loading state to thread through
+ * seventeen widgets.
+ *
+ * GOING FURTHER: A REAL QUERY API
+ * Right now the function hands over the whole 7-day window and the browser
+ * filters it. A production store would not. Those getters would take the
+ * filters and let the server answer:
  *
  *   export async function getTransactions(filters) {
  *     const query = new URLSearchParams(filters);
@@ -17,7 +24,8 @@
  *   }
  *
  * Three things change with them, and nothing else:
- *   1. App.jsx loads them in an effect and holds loading / error state.
+ *   1. App.jsx loads them in an effect and holds loading / error state,
+ *      because the answer now changes every time a filter moves.
  *   2. The server does the filtering and paging, so the whole week no longer
  *      has to sit in the browser - filterTransactions() becomes the query.
  *   3. src/utils/dataset.js stops re-basing timestamps, because real rows
@@ -29,6 +37,7 @@
  */
 
 import { transactions, systemEvents, datasetMeta } from '../utils/dataset';
+import { dataOrigin } from './remote';
 import { openAlerts } from '../utils/metrics';
 
 /** Every transaction in the 7-day window, oldest first. */
@@ -49,4 +58,9 @@ export function getAlerts(hours = 24) {
 /** Row counts, currency and the incident window - used in the footer. */
 export function getMeta() {
   return datasetMeta;
+}
+
+/** 'api' or 'bundle' - so the footer can say where these rows came from. */
+export function getDataOrigin() {
+  return dataOrigin();
 }

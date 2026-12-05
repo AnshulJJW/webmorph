@@ -390,7 +390,7 @@ automatic inversion of the light one.
 
 ## F. Features that have to work
 
-**37. How does CSV export work with no backend?**
+**37. How does CSV export work without a server building the file?**
 
 Entirely in the browser. `buildCsv(columns, rows)` in `src/utils/csv.js` builds
 the text, escaping every cell properly — a field containing a comma, a quote or
@@ -488,3 +488,52 @@ and the component map, and add an example chip in the command bar. If the new
 mode needs a layout shape that is neither a grid nor steps, that is a new
 renderer — which is the honest limit of the current design and exactly where I
 would expect the next real work to be.
+
+---
+
+## H. The backend
+
+**47. What is the backend, exactly?**
+
+One read endpoint. `api/data.js` is a Vercel serverless function that answers
+`GET /api/data` with `{ transactions, systemEvents, meta }` — the dataset the
+dashboard renders. It reads the three generated JSON files at cold start, not
+per request, and sets `Cache-Control: s-maxage=300` because nothing in it is
+per-user. That is the whole server.
+
+It is deliberately small. The problem WebMorph solves — an interface that
+restructures itself from a sentence — is decided in the browser, so a larger
+server would add deployment surface and change nothing on screen. What the
+endpoint does buy is a real seam: the app no longer assumes its data is a file
+it was compiled with.
+
+**48. Why is there a fallback to bundled JSON? Isn't that having it both ways?**
+
+It is, and on purpose. `src/data/remote.js` fetches `/api/data` with a 2.5
+second timeout and a shape check; if anything goes wrong — a cold start that
+runs long, a host that does not execute `/api`, a captive-portal page returned
+with a 200, no network at all — it uses the copy of the same dataset bundled
+at build time instead. The footer names whichever source answered.
+
+Two reasons. A demo should not be killed by conference wifi or a cold start.
+And the fallback is what makes the endpoint safe to add late: the app's
+behaviour is identical either way, so the backend cannot break a working
+submission.
+
+The honest cost: the dataset ships twice, once in the bundle and once behind
+the endpoint, and there is a branch to explain. With a real database the
+bundled copy would go, and the fallback would become an error state.
+
+**49. How does the app avoid loading states if it fetches its data?**
+
+By fetching before React exists. `src/main.jsx` awaits `loadRemote()`, and only
+then imports `App` — dynamically, which is the part that matters.
+`src/utils/dataset.js` reads the payload once at module scope, so a static
+import of `App` would run it before the answer arrived and the fetch would be
+wasted. Because the question is settled before the first render, every module
+below `main.jsx` stays synchronous: no spinner, no async widgets, no loading
+branch in seventeen components.
+
+The trade is that the first paint waits for one round trip, bounded by the
+timeout. For a dashboard that is the right way round — a brief wait beats a
+page of skeletons.

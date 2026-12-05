@@ -20,9 +20,22 @@
  *   hour  - 0-23 local hour, used to bucket by hour
  */
 
-import transactionsRaw from '../data/transactions.json';
-import eventsRaw from '../data/systemEvents.json';
-import meta from '../data/meta.json';
+import { remotePayload } from '../data/remote';
+import bundledTransactions from '../data/transactions.json';
+import bundledEvents from '../data/systemEvents.json';
+import bundledMeta from '../data/meta.json';
+
+/**
+ * Whichever source won. main.jsx settles this before App is imported, so by
+ * the time this module runs the answer is fixed: the API payload if the fetch
+ * succeeded, the copy bundled at build time if it did not. Everything below
+ * treats the two identically - same shape, same re-basing, same derived
+ * fields - so no other file has to know which one it got.
+ */
+const remote = remotePayload();
+const transactionsRaw = remote ? remote.transactions : bundledTransactions;
+const eventsRaw = remote ? remote.systemEvents : bundledEvents;
+const meta = remote ? remote.meta : bundledMeta;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

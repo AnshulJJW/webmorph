@@ -20,7 +20,7 @@ import useScreenWidth from './hooks/useScreenWidth';
 
 import { detectIntent, intentFromChoice, INTENTS, INTENT_META } from './engine/intent';
 import { buildLayout } from './engine/layout';
-import { getTransactions, getEvents, getMeta } from './data/dataSource';
+import { getTransactions, getEvents, getMeta, getDataOrigin } from './data/dataSource';
 import {
   filterTransactions,
   detectRootCause,
@@ -311,8 +311,13 @@ export default function App() {
           <footer className="border-t border-border pt-4 pb-2 flex items-center justify-between gap-3 flex-wrap">
             <p className="text-tiny text-ink-faint">
               {formatNumber(datasetMeta.transactionCount)} transactions and{' '}
-              {formatNumber(datasetMeta.eventCount)} system events. Runs fully in the browser with
-              an explainable rule-based engine. No backend or API keys needed.
+              {formatNumber(datasetMeta.eventCount)} system events,{' '}
+              {/* Say which source actually answered, so the claim is checkable
+                  on screen rather than only in the README. */}
+              {getDataOrigin() === 'api'
+                ? 'served by /api/data'
+                : 'from the bundled fallback copy'}
+              . Explainable rule-based engine — no AI and no API keys.
             </p>
             <p className="text-tiny text-ink-faint">
               {layout.visibleCount} of {layout.explain.totalWidgets} widgets on screen &middot;{' '}

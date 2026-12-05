@@ -36,21 +36,30 @@ Then open http://localhost:5173.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the development server |
-| `npm run build` | Production build into `dist/` (deploy this to Vercel as a static site) |
+| `npm run build` | Production build into `dist/` (deploy to Vercel; `/api` ships with it) |
 | `npm run preview` | Serve the production build locally |
 | `npm run check` | Run 81 assertions over the intent engine, layout engine and CSV export |
 | `npm run generate:data` | Regenerate the mock dataset |
 
-There is no backend, no API key, no database and no external service. The
-production build is static files, so deploying to Vercel needs no configuration
-beyond "framework: Vite".
+The backend is one read endpoint: `GET /api/data`, a Vercel serverless
+function in [`api/data.js`](api/data.js) that returns the dataset as a single
+payload. The browser asks for it once, before the first render.
+
+If that call fails - a cold start that times out, a host that does not execute
+`/api`, no network at all - the app falls back to the copy of the same dataset
+bundled at build time and carries on. The footer says which source answered,
+so the claim is checkable on screen rather than only here.
+
+There is no database, no API key and no third-party service. Deploying to
+Vercel needs no configuration beyond "framework: Vite"; `/api` is picked up
+automatically.
 
 ---
 
 ## Technology
 
 React 18 · Vite 5 · JavaScript (no TypeScript) · Tailwind CSS 3 · Recharts ·
-Framer Motion · local JSON · `localStorage`.
+Framer Motion · a Vercel serverless function · JSON · `localStorage`.
 
 No router: WebMorph is one screen whose *content* changes, so URLs would add
 ceremony without adding navigation.
@@ -198,16 +207,20 @@ All in `localStorage`, all optional, all survivable if storage is unavailable:
 
 ---
 
-## Scalability: swapping the mock data for a real backend
+## Scalability: from one endpoint to a real query API
 
 Every widget reads its data from React context, and App.jsx fills that context
 from exactly one module: **`src/data/dataSource.js`**. Nothing else in the app
 knows where the rows come from.
 
+Today `/api/data` hands over the whole seven-day window and the browser does
+the filtering. That is the right trade at a few hundred rows and the wrong one
+at a few million, so the next step is to let the server answer the question:
+
 ```js
 // src/data/dataSource.js — today
 export function getTransactions() {
-  return transactions;        // a bundled JSON file
+  return transactions;        // one payload, already fetched
 }
 
 // src/data/dataSource.js — with a REST API
