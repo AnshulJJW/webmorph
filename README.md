@@ -7,6 +7,8 @@ different structure, a different density, and in one case a different theme.
 
 Problem statement: **SNH-WD-02 — Interfaces That Reconfigure Around User Intent**
 
+**Live demo:** https://webmorph-red.vercel.app
+
 ---
 
 ## The idea in one paragraph
