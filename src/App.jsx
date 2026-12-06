@@ -21,6 +21,7 @@ import useScreenWidth from './hooks/useScreenWidth';
 import { detectIntent, intentFromChoice, INTENTS, INTENT_META } from './engine/intent';
 import { buildLayout } from './engine/layout';
 import { getTransactions, getEvents, getMeta, getDataOrigin } from './data/dataSource';
+import { sendFeedback } from './data/feedback';
 import {
   filterTransactions,
   detectRootCause,
@@ -204,11 +205,12 @@ export default function App() {
       return next;
     });
 
-  const recordFeedback = (helpful) =>
-    setFeedback((previous) => ({
-      ...previous,
-      [layout.mode]: { helpful, at: Date.now() },
-    }));
+  const recordFeedback = (helpful) => {
+    // One timestamp for both, so the local copy and the server agree.
+    const at = Date.now();
+    setFeedback((previous) => ({ ...previous, [layout.mode]: { helpful, at } }));
+    sendFeedback(layout.mode, helpful, at);
+  };
 
   /* --- 6. What every widget can see ---------------------------------- */
 

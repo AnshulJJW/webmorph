@@ -57,7 +57,7 @@ export default function FeedbackBar({ modeLabel, onVote, onDismiss }) {
       ) : (
         <p role="status" className="flex items-center gap-1.5 text-small text-success-fg font-medium">
           <Icon name="check" size={14} />
-          Thanks - saved locally for this layout.
+          Thanks - noted for this layout.
         </p>
       )}
     </div>
