@@ -41,11 +41,13 @@ Then open http://localhost:5173.
 | `npm run check` | Run 81 assertions over the intent engine, layout engine and CSV export |
 | `npm run generate:data` | Regenerate the mock dataset |
 
-The backend is one read endpoint: `GET /api/data`, a Vercel serverless
-function in [`api/data.js`](api/data.js) that returns the dataset as a single
-payload. The browser asks for it once, before the first render.
+The backend is two Vercel serverless functions. [`api/data.js`](api/data.js)
+answers `GET /api/data` with the dataset as a single payload; the browser asks
+for it once, before the first render. [`api/feedback.js`](api/feedback.js)
+answers `POST /api/feedback` with `{ ok: true }`, or a 400 naming the field
+that is wrong, when the thumbs-up or thumbs-down is clicked.
 
-If that call fails - a cold start that times out, a host that does not execute
+If the data call fails - a cold start that times out, a host that does not execute
 `/api`, no network at all - the app falls back to the copy of the same dataset
 bundled at build time and carries on. The footer says which source answered,
 so the claim is checkable on screen rather than only here.
@@ -59,7 +61,7 @@ automatically.
 ## Technology
 
 React 18 · Vite 5 · JavaScript (no TypeScript) · Tailwind CSS 3 · Recharts ·
-Framer Motion · a Vercel serverless function · JSON · `localStorage`.
+Framer Motion · two Vercel serverless functions · JSON · `localStorage`.
 
 No router: WebMorph is one screen whose *content* changes, so URLs would add
 ceremony without adding navigation.
@@ -207,7 +209,7 @@ All in `localStorage`, all optional, all survivable if storage is unavailable:
 
 ---
 
-## Scalability: from one endpoint to a real query API
+## Scalability: from a read endpoint to a real query API
 
 Every widget reads its data from React context, and App.jsx fills that context
 from exactly one module: **`src/data/dataSource.js`**. Nothing else in the app

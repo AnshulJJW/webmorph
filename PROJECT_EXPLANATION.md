@@ -22,11 +22,13 @@ compact incident console.
 
 Three things are true about how it does this:
 
-1. **There is no AI.** No API key, no model, no network call. The app reads your
+1. **There is no AI.** No API key, no model, no call to anyone else's service.
+   The app reads your
    sentence, matches keywords against a table, and adds up scores. You can read
    the whole decision in one file.
-2. **The backend is deliberately thin.** One read endpoint, `GET /api/data`,
-   serving the dataset; the browser does the rest. If it is unreachable the app
+2. **The backend is deliberately thin.** Two serverless functions:
+   `GET /api/data` serves the dataset, `POST /api/feedback` takes the layout
+   vote. The browser does the rest. If the data endpoint is unreachable the app
    falls back to a bundled copy of the same data and still works. Your
    preferences live in `localStorage`. There is no database.
 3. **Every decision is visible.** The "Why this layout?" panel is a readout of

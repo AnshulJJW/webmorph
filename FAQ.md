@@ -495,11 +495,12 @@ would expect the next real work to be.
 
 **47. What is the backend, exactly?**
 
-One read endpoint. `api/data.js` is a Vercel serverless function that answers
-`GET /api/data` with `{ transactions, systemEvents, meta }` — the dataset the
-dashboard renders. It reads the three generated JSON files at cold start, not
-per request, and sets `Cache-Control: s-maxage=300` because nothing in it is
-per-user. That is the whole server.
+Two Vercel serverless functions. `api/data.js` answers `GET /api/data` with
+`{ transactions, systemEvents, meta }` — the dataset the dashboard renders. It
+reads the three generated JSON files at cold start, not per request, and sets
+`Cache-Control: s-maxage=300` because nothing in it is per-user.
+`api/feedback.js` answers `POST /api/feedback` with the layout vote. That is
+the whole server.
 
 It is deliberately small. The problem WebMorph solves — an interface that
 restructures itself from a sentence — is decided in the browser, so a larger
@@ -537,3 +538,23 @@ branch in seventeen components.
 The trade is that the first paint waits for one round trip, bounded by the
 timeout. For a dashboard that is the right way round — a brief wait beats a
 page of skeletons.
+
+**50. What does POST /api/feedback do, and why is it fire-and-forget?**
+
+It takes `{ intent, helpful, timestamp }` and answers `{ ok: true }`, or a 400
+naming the field that is wrong — a missing or non-boolean `helpful`, an empty
+`intent`, an unparseable `timestamp`. `timestamp` accepts epoch milliseconds or
+a date string, and a body that arrives as a raw string, from a client that sent
+no `Content-Type`, is parsed rather than rejected.
+
+There is no store behind it, so the vote goes to the function log. That is
+where a first version of this would send it anyway, before anyone decides what
+table it belongs in, and saying so is better than implying a database that is
+not there.
+
+It is fire-and-forget because the answer is already in `localStorage` by the
+time the request goes out, and `localStorage` is what the UI reads back. A vote
+that does not arrive costs nothing visible and is not retried — the same
+bargain the read side makes. What travels is the mode key, `investigate_failures`,
+not the sentence the operator typed: the vote is about the layout, so the free
+text would be extra data for no extra answer.

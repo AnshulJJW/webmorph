@@ -64,7 +64,8 @@ else knows about anything else.
 webmorph/
 ├── index.html                 the single HTML page Vite serves
 ├── api/
-│   └── data.js                GET /api/data - the one serverless function
+│   ├── data.js                GET /api/data - the dataset, read once
+│   └── feedback.js            POST /api/feedback - "was this layout helpful?"
 ├── scripts/
 │   ├── generateData.js        writes the mock dataset (run once, committed)
 │   └── selfcheck.js           81 assertions over the pure logic
@@ -106,7 +107,7 @@ Three files, in the order they run:
 
 | File | Job |
 | --- | --- |
-| `api/data.js` | The serverless function. Reads the three JSON files at cold start and returns `{ transactions, systemEvents, meta }`. |
+| `api/data.js` | The read function. Reads the three JSON files at cold start and returns `{ transactions, systemEvents, meta }`. |
 | `src/data/remote.js` | Fetches `/api/data` once, with a 2.5s timeout and a shape check. On any failure it keeps the bundled copy instead. Exposes `remotePayload()` and `dataOrigin()`. |
 | `src/data/dataSource.js` | The seam. `getTransactions()`, `getEvents()`, `getMeta()`, `getAlerts()`, `getDataOrigin()`. |
 
@@ -124,6 +125,15 @@ See the Scalability section of [README.md](README.md).
 `getAlerts()` is the open-alert list (critical and warning, last 24 hours, worst
 first), shared with the live alerts widget through `openAlerts()` in
 `utils/metrics.js`.
+
+### The one thing that goes back out
+
+A layout vote. `src/data/feedback.js` posts `{ intent, helpful, timestamp }` to
+`api/feedback.js`, which validates it and answers `{ ok: true }` or a 400
+naming the bad field. It is fire-and-forget: the vote is already in
+`localStorage`, which is what the UI reads back, so a send that does not land
+changes nothing on screen. What travels is the mode key, never the sentence
+the operator typed.
 
 ---
 
