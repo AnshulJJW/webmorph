@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import feedbackHandler from './api/feedback.js';
 
 /**
  * `vite dev` does not run the serverless function in /api - that only exists
@@ -26,6 +27,27 @@ function devDataApi() {
             systemEvents: read('systemEvents.json'),
             meta: read('meta.json'),
           })
+        );
+      });
+
+      // Run the real handler rather than a second copy of its rules, with the
+      // two response helpers Vercel adds and connect does not.
+      server.middlewares.use('/api/feedback', async (request, response) => {
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+
+        response.status = (code) => {
+          response.statusCode = code;
+          return response;
+        };
+        response.json = (value) => {
+          response.setHeader('Content-Type', 'application/json');
+          response.end(JSON.stringify(value));
+        };
+
+        feedbackHandler(
+          { method: request.method, body: Buffer.concat(chunks).toString('utf8') },
+          response
         );
       });
     },

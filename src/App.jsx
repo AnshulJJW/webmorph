@@ -317,7 +317,7 @@ export default function App() {
               {getDataOrigin() === 'api'
                 ? 'served by /api/data'
                 : 'from the bundled fallback copy'}
-              . Explainable rule-based engine — no AI and no API keys.
+              . Explainable rule-based engine. Serverless API on Vercel.
             </p>
             <p className="text-tiny text-ink-faint">
               {layout.visibleCount} of {layout.explain.totalWidgets} widgets on screen &middot;{' '}
